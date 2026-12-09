@@ -32,8 +32,8 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgres://sarasi:sarasi_local_dev@localhost:5432/sarasi
-      TEST_DATABASE_URL: postgres://sarasi:sarasi_local_dev@localhost:5432/sarasi
+      DATABASE_URL: postgres://sarasi:sarasi_local_dev@127.0.0.1:5432/sarasi
+      TEST_DATABASE_URL: postgres://sarasi:sarasi_local_dev@127.0.0.1:5432/sarasi
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
