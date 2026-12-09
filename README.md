@@ -29,6 +29,8 @@ pnpm db:migrate
 pnpm dev
 ```
 
+Skrip `dev`, `start`, `db:migrate`, dan `pnpm test` memuat `.env` bila ada.
+
 Liveness: `GET http://localhost:3000/health`. Readiness (termasuk PostgreSQL):
 `GET http://localhost:3000/ready`. Keduanya sengaja berbeda: liveness tidak
 boleh gagal hanya karena database sedang tidak tersedia.
@@ -39,7 +41,7 @@ boleh gagal hanya karena database sedang tidak tersedia.
 pnpm format:check
 pnpm lint
 pnpm typecheck
-pnpm test            # butuh TEST_DATABASE_URL
+pnpm test            # memakai TEST_DATABASE_URL dari .env
 pnpm build
 bun test tooling/oxlint
 ```

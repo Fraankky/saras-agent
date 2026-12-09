@@ -3,7 +3,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: sarasi
-      POSTGRES_PASSWORD: SI_SECRET_PASSWORD_DEVONLY
+      POSTGRES_PASSWORD: sarasi_local_dev
       POSTGRES_DB: sarasi
     ports:
       - "127.0.0.1:55432:5432"
