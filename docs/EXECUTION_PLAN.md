@@ -2,6 +2,23 @@
 
 Status: remote [`Fraankky/saras-agent`](https://github.com/Fraankky/saras-agent.git) dengan base `main` tersedia. PR-0 (docs + fondasi) dibangun pada branch fase; fase PR-1 sampai PR-5 belum berjalan. Urutan implementasi harus mengikuti [`SPEC.md`](SPEC.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), dan [`CODE_PATTERNS.md`](CODE_PATTERNS.md); PRD tetap sumber kebutuhan produk.
 
+## Catatan pelaksanaan PR-1 (branch, menunggu review)
+
+- Modul `access`, `conversations`, `triage`; webhook teks Telegram/Fonnte dengan
+  shared secret, deduplikasi unik, rate limit per pengirim, dan batas body.
+- Triage T0 sintetis berjalan tanpa model; rule pack `unapproved-demo` ditolak
+  pada `NODE_ENV=production`. Sembilan kasus T0 sintetis diuji lewat intake,
+  proses, dan delivery; tiket belum dibuat (PR-3).
+- Inbox/outbox/lease dimodelkan di `specs/ingress_outbox.qnt`, disetujui
+  pengguna, dan direplay lewat ITF. Spec lulus typecheck/test/10.000 run;
+  Apalache lulus 5 langkah, 6 langkah melewati batas waktu dan dicatat sebagai
+  residual risk.
+- Trace OTel dengan korelasi intake → triage → delivery diekspor ke Lens bila
+  kredensial diisi. Verifikasi UI Lens belum dilakukan (infrastruktur/kredensial
+  belum tersedia); ini dilaporkan sebagai belum terukur, bukan lulus.
+- Checks: `format:check`, `lint`, `typecheck`, `test`, `build`, `verify:spec`,
+  dan `bun test tooling/oxlint`.
+
 ## Catatan pelaksanaan PR-0
 
 - Runtime dan toolchain dikunci di [`decision/0002-runtime-and-toolchain.md`](decision/0002-runtime-and-toolchain.md): Node.js 22, Hono 5, TypeScript ESM, pnpm 12, PostgreSQL 16, Vitest, oxlint/oxfmt, GitHub Actions.

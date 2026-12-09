@@ -1,6 +1,6 @@
 # 0004 — State machine inbox/outbox PR-1 (Proposed)
 
-Status: Proposed — **implementasi produksi diblokir sampai invariant disetujui pengguna**
+Status: Accepted — disetujui pengguna pada 2026-12-10
 
 ## Konteks
 
@@ -57,6 +57,22 @@ perilaku yang diizinkan sebelum kode TypeScript ditulis.
   dicatat dan ditutup sebagian oleh 10.000 trace acak sampai 20 langkah serta
   replay ITF setelah implementasi. Model-check 4 langkah tidak boleh diklaim
   sebagai bukti tak terbatas.
+
+## Implementasi
+
+- Model transisi TypeScript ada di
+  `src/modules/conversations/domain/inbox-state.ts`; nama action dan invariant
+  dipetakan 1:1 dari `specs/ingress_outbox.qnt`.
+- Persistence PostgreSQL ada di `src/modules/conversations/persistence/` dan
+  menegakkan guard yang sama secara atomik: unique inbox, unique outbox per
+  inbox, `FOR UPDATE SKIP LOCKED`, lease via `claimed_at`, token klaim,
+  `NOT EXISTS` untuk urutan sesi, dan batas attempt.
+- Replay ITF ada di `tests/formal/ingress-outbox.trace.test.ts`; sepuluh trace
+  deterministik disimpan di `specs/traces/`. Replay membuktikan model transisi
+  TypeScript mengikuti spec. Perilaku SQL paralel/race diuji terpisah di
+  `tests/integration/t0-flow.test.ts`; keduanya diperlukan.
+- Verifikasi spec: `pnpm verify:spec` (typecheck, 5 witness, 10.000 trace acak,
+  Apalache 5 langkah) dan `pnpm traces:generate`.
 
 ## Konsekuensi
 
