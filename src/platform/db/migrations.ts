@@ -67,7 +67,17 @@ const listMigrationFiles = async (directory: string): Promise<MigrationFile[]> =
     });
   }
 
-  files.sort((left, right) => left.version.localeCompare(right.version));
+  files.sort((left, right) => {
+    if (left.version < right.version) {
+      return -1;
+    }
+
+    if (left.version > right.version) {
+      return 1;
+    }
+
+    return 0;
+  });
 
   return files;
 };

@@ -1,7 +1,7 @@
 import { serve } from "@hono/node-server";
 import type { ServerType } from "@hono/node-server";
 import { createApp } from "./app.js";
-import { loadEnv } from "./platform/config/env.js";
+import { EnvError, loadEnv } from "./platform/config/env.js";
 import { checkDatabase, createDatabasePool } from "./platform/db/pool.js";
 
 const main = async (): Promise<void> => {
@@ -47,7 +47,8 @@ const main = async (): Promise<void> => {
 
 main().catch((error: unknown) => {
   const name = error instanceof Error ? error.name : "UnknownError";
+  const details = error instanceof EnvError ? { message: error.message } : {};
 
-  console.error(JSON.stringify({ event: "server.start_failed", name }));
+  console.error(JSON.stringify({ event: "server.start_failed", name, ...details }));
   process.exitCode = 1;
 });

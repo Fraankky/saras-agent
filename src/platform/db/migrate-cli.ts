@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
-import { loadEnv } from "../config/env.js";
-import { runMigrations } from "./migrations.js";
+import { EnvError, loadEnv } from "../config/env.js";
+import { MigrationError, runMigrations } from "./migrations.js";
 import { createDatabasePool } from "./pool.js";
 
 const migrationsDirectory = fileURLToPath(new URL("../../../migrations/", import.meta.url));
@@ -26,7 +26,9 @@ const main = async (): Promise<void> => {
 
 main().catch((error: unknown) => {
   const name = error instanceof Error ? error.name : "UnknownError";
+  const details =
+    error instanceof EnvError || error instanceof MigrationError ? { message: error.message } : {};
 
-  console.error(JSON.stringify({ event: "migrations.failed", name }));
+  console.error(JSON.stringify({ event: "migrations.failed", name, ...details }));
   process.exitCode = 1;
 });
