@@ -41,7 +41,7 @@ export const parseFonntePayload = (
     throw new WebhookError(400, "missing_message_id");
   }
 
-  const text = parsed.data.message ?? parsed.data.text;
+  const text = parsed.data.message || parsed.data.text;
 
   if (!text) {
     return { status: "ignored" };

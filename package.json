@@ -18,7 +18,7 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "worker": "tsx --env-file-if-exists=.env src/worker.ts",
     "start:worker": "node --env-file-if-exists=.env dist/worker.js",
-    "verify:spec": "quint typecheck specs/ingress_outbox.qnt && quint test specs/ingress_outbox.qnt --main=IngressOutboxSpec && quint run --main=IngressOutboxSpec --max-samples=10000 --max-steps=20 specs/ingress_outbox.qnt && quint verify --main=IngressOutboxSpec --max-steps=5 specs/ingress_outbox.qnt",
+    "verify:spec": "node scripts/verify-spec.mjs",
     "traces:generate": "quint run --main=IngressOutboxSpec --mbt --max-samples=2000 --max-steps=20 --n-traces=10 --seed=0x2026 --out-itf='specs/traces/sim_{seq}.itf.json' specs/ingress_outbox.qnt"
   },
   "dependencies": {

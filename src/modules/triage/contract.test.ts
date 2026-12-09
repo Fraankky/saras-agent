@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { assertTriageRulePackUsable, type TriageRulePack } from "./contract.js";
+import {
+  assertTriageRulePackUsable,
+  TriageApprovalError,
+  type TriageRulePack,
+} from "./contract.js";
 
 const unapproved: TriageRulePack = {
   id: "synthetic",
@@ -9,6 +13,7 @@ const unapproved: TriageRulePack = {
 
 describe("assertTriageRulePackUsable", () => {
   it("blocks an unapproved rule pack in production", () => {
+    expect(() => assertTriageRulePackUsable(unapproved, "production")).toThrow(TriageApprovalError);
     expect(() => assertTriageRulePackUsable(unapproved, "production")).toThrow(
       "not clinically approved",
     );

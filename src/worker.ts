@@ -6,7 +6,11 @@ import { createInboxProcessor } from "./modules/conversations/application/proces
 import type { ChannelSender } from "./modules/conversations/contract.js";
 import { createInboxStore } from "./modules/conversations/persistence/inbox.js";
 import { createOutboxStore } from "./modules/conversations/persistence/outbox.js";
-import { assertTriageRulePackUsable, type TriageRulePack } from "./modules/triage/contract.js";
+import {
+  assertTriageRulePackUsable,
+  TriageApprovalError,
+  type TriageRulePack,
+} from "./modules/triage/contract.js";
 import { createDemoTriage, demoRulePack } from "./modules/triage/domain/assess.js";
 import { loadEnv, requireEnvValue, EnvError } from "./platform/config/env.js";
 import { createDatabasePool } from "./platform/db/pool.js";
@@ -106,7 +110,10 @@ const main = async (): Promise<void> => {
 
 main().catch((error: unknown) => {
   const name = error instanceof Error ? error.name : "UnknownError";
-  const details = error instanceof EnvError ? { message: error.message } : {};
+  const details =
+    error instanceof EnvError || error instanceof TriageApprovalError
+      ? { message: error.message }
+      : {};
 
   console.error(JSON.stringify({ event: "worker.start_failed", name, ...details }));
   process.exitCode = 1;
