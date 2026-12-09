@@ -1,0 +1,174 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    "coverage",
+    "tooling/oxlint",
+    "pnpm-lock.yaml",
+    "**/*.md"
+  ],
+  "jsPlugins": ["./tooling/oxlint/plugin.mjs"],
+  "rules": {
+    "zstack/layer-boundaries": [
+      "error",
+      {
+        "graphs": [
+          {
+            "name": "sarasi-layers",
+            "layers": [
+              {
+                "name": "composition",
+                "files": ["src/{main,app,worker,studio}.ts"],
+                "allow": [
+                  "composition",
+                  "platform",
+                  "contract",
+                  "domain",
+                  "application",
+                  "persistence",
+                  "http",
+                  "adapters"
+                ]
+              },
+              {
+                "name": "adapters",
+                "files": ["src/adapters/**"],
+                "allow": ["adapters", "platform", "contract"]
+              },
+              {
+                "name": "contract",
+                "files": ["src/modules/*/contract.ts"],
+                "allow": ["contract", "domain"]
+              },
+              {
+                "name": "domain",
+                "files": ["src/modules/*/domain/**"],
+                "allow": ["domain"],
+                "forbid": ["src/platform/**", "src/adapters/**"],
+                "forbidExternal": ["hono", "hono/**", "pg", "@anvia/core", "@anvia/**"]
+              },
+              {
+                "name": "application",
+                "files": ["src/modules/*/application/**"],
+                "allow": ["application", "domain", "contract", "platform"],
+                "forbidExternal": ["hono", "hono/**", "pg"]
+              },
+              {
+                "name": "persistence",
+                "files": ["src/modules/*/persistence/**"],
+                "allow": ["persistence", "domain", "contract", "platform"],
+                "forbidExternal": ["hono", "hono/**", "@anvia/**"]
+              },
+              {
+                "name": "http",
+                "files": ["src/modules/*/http/**"],
+                "allow": ["http", "application", "contract", "domain", "platform"],
+                "forbidExternal": ["pg"]
+              },
+              {
+                "name": "platform",
+                "files": ["src/platform/**"],
+                "allow": ["platform"]
+              }
+            ]
+          }
+        ],
+        "encapsulation": [
+          {
+            "scope": "src/modules/*",
+            "private": ["domain/**", "application/**", "persistence/**", "http/**"],
+            "allowFrom": ["src/{main,app,worker,studio}.ts", "tests/**"]
+          }
+        ]
+      }
+    ],
+    "zstack/vendor-boundaries": [
+      "error",
+      {
+        "rules": [
+          {
+            "packages": ["hono", "hono/**", "@hono/node-server", "@hono/node-server/**"],
+            "allowIn": [
+              "src/{main,app,worker,studio}.ts",
+              "src/platform/http/**",
+              "src/modules/*/http/**",
+              "tests/**"
+            ],
+            "message": "Keep HTTP framework imports inside routes, HTTP adapters, or composition roots."
+          },
+          {
+            "packages": ["pg", "pg/**"],
+            "allowIn": ["src/platform/db/**", "src/modules/*/persistence/**", "tests/**"],
+            "message": "Keep PostgreSQL client imports inside platform/db or a module persistence adapter."
+          },
+          {
+            "packages": ["@anvia/core", "@anvia/**"],
+            "allowIn": ["src/modules/education/**", "src/adapters/**", "src/studio.ts", "tests/**"],
+            "message": "Keep Anvia SDK imports inside the education module, adapters, or the Studio entrypoint."
+          }
+        ]
+      }
+    ],
+    "zstack/no-comments": "off",
+    "zstack/no-conditional-spread": "error",
+    "zstack/no-atom-import": "off",
+    "zstack/no-barrel-file": "error",
+    "zstack/no-base-ui-outside-ui": "off",
+    "zstack/no-native-primitives": "off",
+    "zstack/padded-if": "error",
+    "eqeqeq": ["error", "smart"],
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+    "no-inline-comments": "error",
+    "no-lonely-if": "error",
+    "no-nested-ternary": "error",
+    "no-useless-return": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "unicorn/prefer-includes": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-number-properties": "error",
+    "unicorn/prefer-structured-clone": "error",
+    "unicorn/throw-new-error": "error",
+    "zstack/no-reduce-accumulator-copy": "error",
+    "zstack/no-reflect-apply": "error",
+    "zstack/no-reflect-get": "error",
+    "zstack/no-array-filter-map": "error",
+    "zstack/no-chained-type-assertions": "error",
+    "zstack/no-unknown-type-aliases": "error",
+    "zstack/no-module-mocking": "error",
+    "oxc/no-accumulating-spread": "error",
+    "no-await-in-loop": "off",
+    "no-shadow": "off",
+    "no-underscore-dangle": "off",
+    "no-unmodified-loop-condition": "off",
+    "import/no-unassigned-import": "off",
+    "oxc/no-map-spread": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-fill-with-reference-type": "off",
+    "unicorn/no-array-reverse": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "unicorn/prefer-array-find": "off",
+    "unicorn/prefer-set-has": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "e2e/**", "**/testing/**"],
+      "rules": {
+        "zstack/no-chained-type-assertions": "off",
+        "zstack/layer-boundaries": "off",
+        "zstack/vendor-boundaries": "off"
+      }
+    }
+  ]
+}

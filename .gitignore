@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+codedb.snapshot
+.changes-verification-receipt.json
+*.log
+.DS_Store
+.pnpm-store/
