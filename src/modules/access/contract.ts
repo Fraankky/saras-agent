@@ -1,0 +1,17 @@
+export type Channel = "telegram" | "wa";
+
+export interface SenderRef {
+  channel: Channel;
+  externalId: string;
+}
+
+export interface SenderRecord {
+  id: string;
+  channel: Channel;
+  externalId: string;
+  role: "citizen";
+}
+
+export interface SenderDirectory {
+  ensureSender(ref: SenderRef): Promise<SenderRecord>;
+}

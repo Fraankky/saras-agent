@@ -1,7 +1,13 @@
 import { Hono } from "hono";
+import type { Intake } from "./modules/conversations/contract.js";
+import { createWebhookRoutes } from "./adapters/channels/webhooks.js";
 
 export interface AppDependencies {
   checkDatabase: () => Promise<void>;
+  intake: Intake;
+  telegramWebhookSecret: string;
+  fonnteWebhookSecret: string;
+  fonnteDeviceId?: string | undefined;
 }
 
 export const createApp = (dependencies: AppDependencies): Hono => {
@@ -18,6 +24,16 @@ export const createApp = (dependencies: AppDependencies): Hono => {
       return context.json({ status: "not_ready", checks: { database: "down" } }, 503);
     }
   });
+
+  app.route(
+    "/webhook",
+    createWebhookRoutes({
+      intake: dependencies.intake,
+      telegramWebhookSecret: dependencies.telegramWebhookSecret,
+      fonnteWebhookSecret: dependencies.fonnteWebhookSecret,
+      fonnteDeviceId: dependencies.fonnteDeviceId,
+    }),
+  );
 
   app.notFound((context) => context.json({ error: "not_found" }, 404));
 

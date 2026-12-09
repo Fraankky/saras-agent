@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.js";
+import type { Intake } from "../../src/modules/conversations/contract.js";
+
+const intake: Intake = {
+  accept: async () => ({ status: "accepted", inboxId: "00000000-0000-0000-0000-000000000000" }),
+};
 import { checkDatabase } from "../../src/platform/db/pool.js";
 import { createTestSchema } from "./support/database.js";
 
@@ -8,7 +13,12 @@ describe("readiness with PostgreSQL", () => {
     const database = await createTestSchema();
 
     try {
-      const app = createApp({ checkDatabase: () => checkDatabase(database.pool) });
+      const app = createApp({
+        intake,
+        telegramWebhookSecret: "test-telegram-secret",
+        fonnteWebhookSecret: "test-fonnte-secret",
+        checkDatabase: () => checkDatabase(database.pool),
+      });
       const response = await app.request("/ready");
 
       expect(response.status).toBe(200);

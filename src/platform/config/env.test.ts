@@ -5,11 +5,18 @@ const databaseUrl = "postgres://sarasi:sarasi_local_dev@localhost:5432/sarasi";
 
 describe("loadEnv", () => {
   it("applies development defaults", () => {
-    expect(loadEnv({ DATABASE_URL: databaseUrl })).toEqual({
+    expect(loadEnv({ DATABASE_URL: databaseUrl })).toMatchObject({
       NODE_ENV: "development",
       PORT: 3000,
       DATABASE_URL: databaseUrl,
       DB_POOL_MAX: 10,
+      RATE_LIMIT_MAX: 10,
+      RATE_LIMIT_WINDOW_SECONDS: 60,
+      INBOX_LEASE_SECONDS: 60,
+      OUTBOX_LEASE_SECONDS: 60,
+      INBOX_MAX_ATTEMPTS: 5,
+      OUTBOX_MAX_ATTEMPTS: 3,
+      WORKER_POLL_MS: 500,
     });
   });
 

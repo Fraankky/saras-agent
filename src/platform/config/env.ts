@@ -18,6 +18,23 @@ const envSchema = z.object({
     .min(1, "DATABASE_URL is required")
     .refine(isPostgresUrl, "DATABASE_URL must use the postgres:// or postgresql:// scheme"),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+  TELEGRAM_WEBHOOK_SECRET: z.string().min(16).optional(),
+  FONNTE_WEBHOOK_SECRET: z.string().min(16).optional(),
+  FONNTE_DEVICE_ID: z.string().min(1).max(64).optional(),
+  TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
+  FONNTE_TOKEN: z.string().min(1).optional(),
+  RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(10),
+  RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).max(3600).default(60),
+  INBOX_LEASE_SECONDS: z.coerce.number().int().min(1).max(3600).default(60),
+  OUTBOX_LEASE_SECONDS: z.coerce.number().int().min(1).max(3600).default(60),
+  INBOX_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(5).default(5),
+  OUTBOX_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(3).default(3),
+  WORKER_POLL_MS: z.coerce.number().int().min(10).max(60_000).default(500),
+  ANVIA_LENS_BASE_URL: z.string().url().optional(),
+  ANVIA_LENS_PUBLIC_KEY: z.string().min(1).optional(),
+  ANVIA_LENS_SECRET_KEY: z.string().min(1).optional(),
+  ANVIA_LENS_SERVICE_NAME: z.string().min(1).optional(),
+  ANVIA_LENS_ENVIRONMENT: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -41,4 +58,12 @@ export const loadEnv = (source: NodeJS.ProcessEnv = process.env): Env => {
   }
 
   return parsed.data;
+};
+
+export const requireEnvValue = (value: string | undefined, name: string): string => {
+  if (!value) {
+    throw new EnvError(`Missing ${name}`);
+  }
+
+  return value;
 };
