@@ -37,7 +37,7 @@ tabel harus dimiliki modul yang membutuhkannya, bukan dibuat sekaligus.
 ## Konsekuensi
 
 - Mengedit migrasi yang sudah diterapkan selalu menjadi error; buat file baru.
-- Database yang tertinggal dari direktori migrasi akan menolak start migrate.
+- Database yang tertinggal akan menerima migrasi pending; database yang memiliki versi ledger di luar direktori migrasi akan menolak start migrate.
 - `pnpm db:migrate` aman dijalankan berulang dan aman dijalankan bersamaan.
 - PR-0 hanya mengirim runner dan ledger; belum ada tabel domain. Tabel pertama
   menyusul pada fase pemiliknya (inbox pada PR-1).

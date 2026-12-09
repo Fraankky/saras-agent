@@ -17,8 +17,8 @@ export interface MigrationRunnerOptions {
 }
 
 export class MigrationError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = "MigrationError";
   }
 }
@@ -115,7 +115,9 @@ const applyMigration = async (client: PoolClient, file: MigrationFile): Promise<
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
 
-    throw error;
+    const causeName = error instanceof Error ? error.name : "UnknownError";
+
+    throw new MigrationError(`Migration ${file.version} failed (${causeName})`, { cause: error });
   }
 };
 

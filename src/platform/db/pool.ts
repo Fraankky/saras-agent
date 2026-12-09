@@ -5,8 +5,8 @@ export interface DatabasePoolOptions {
   max: number;
 }
 
-export const createDatabasePool = (options: DatabasePoolOptions): Pool =>
-  new Pool({
+export const createDatabasePool = (options: DatabasePoolOptions): Pool => {
+  const pool = new Pool({
     connectionString: options.connectionString,
     max: options.max,
     application_name: "sarasi",
@@ -14,6 +14,15 @@ export const createDatabasePool = (options: DatabasePoolOptions): Pool =>
     idleTimeoutMillis: 30_000,
   });
 
+  pool.on("error", (error) => {
+    console.error(JSON.stringify({ event: "db.pool_error", name: error.name }));
+  });
+
+  return pool;
+};
+
 export const checkDatabase = async (pool: Pool): Promise<void> => {
-  await pool.query("SELECT 1");
+  const readinessQuery = { text: "SELECT 1", query_timeout: 2_000 };
+
+  await pool.query(readinessQuery);
 };
