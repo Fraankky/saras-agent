@@ -84,4 +84,4 @@ Skill audit instruction/tool ditulis untuk Anvia Agent umum dan sebagian contoh 
 | Trace hilang / PHI bocor | Cari trace untuk T0 dan T1 lewat ID korelasi; cek tag/metadata Lens dengan kasus sintetis. |
 | Biaya | Gabungkan usage model Lens dengan biaya STT/TTS dan kanal per percakapan selesai. |
 
-Status keputusan belum final: URL GitHub/base branch, kapasitas mesin Lens, layanan model/STT, pemilik persetujuan klinis, dan kebijakan retensi. Dokumen ini tidak mengizinkan deploy/push sebelum prasyarat terkait dipenuhi.
+Status keputusan belum final: kapasitas mesin Lens, layanan model/STT, pemilik persetujuan klinis dan teks T0, sumber terkurasi, serta kebijakan retensi. Repo dan base branch sudah tersedia; deploy/push tetap mengikuti gate review, checks, dan merge manusia pada setiap fase.
