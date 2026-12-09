@@ -48,6 +48,13 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm install -g @informalsystems/quint@0.35.0
+      - run: pnpm traces:generate
+      - run: pnpm verify:spec
       - run: pnpm test
       - run: pnpm build
       - uses: oven-sh/setup-bun@v2
