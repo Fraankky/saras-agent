@@ -1,6 +1,14 @@
 # Rencana eksekusi — satu fase, satu PR
 
-Status: rencana, **belum ada repo Git/remote, aplikasi, dependency, CI, atau PR**. Urutan implementasi harus mengikuti [`SPEC.md`](SPEC.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), dan [`CODE_PATTERNS.md`](CODE_PATTERNS.md); PRD tetap sumber kebutuhan produk.
+Status: remote [`Fraankky/saras-agent`](https://github.com/Fraankky/saras-agent.git) dengan base `main` tersedia. PR-0 (docs + fondasi) dibangun pada branch fase; fase PR-1 sampai PR-5 belum berjalan. Urutan implementasi harus mengikuti [`SPEC.md`](SPEC.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), dan [`CODE_PATTERNS.md`](CODE_PATTERNS.md); PRD tetap sumber kebutuhan produk.
+
+## Catatan pelaksanaan PR-0
+
+- Runtime dan toolchain dikunci di [`decision/0002-runtime-and-toolchain.md`](decision/0002-runtime-and-toolchain.md): Node.js 22, Hono 5, TypeScript ESM, pnpm 12, PostgreSQL 16, Vitest, oxlint/oxfmt, GitHub Actions.
+- Migration runner dan kebijakan forward-only dicatat di [`decision/0003-migrations.md`](decision/0003-migrations.md). Belum ada tabel domain; inbox menyusul di PR-1.
+- Audit skill global terhadap `indrazm/personal-skills` (commit `f77783b`) memasang `engineering-decision`, `quint-spec-verification`, `agent-instruction-audit`, `agent-tool-audit`, dan `optimize-ci`; `oxlint-setup` diperbarui karena versi lama belum memiliki `layer-boundaries`/`vendor-boundaries`. Skill tidak disalin ke folder proyek.
+- Checks PR-0: `format:check`, `lint`, `typecheck`, `test` (unit + PostgreSQL), `build`, dan `bun test tooling/oxlint`.
+- Persetujuan klinis, teks T0, kurasi sumber, retensi, serta keputusan deploy/Lens tetap belum ada dan tetap menjadi gate fase terkait.
 
 ## Persiapan sekali sebelum fase implementasi
 
