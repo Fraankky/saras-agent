@@ -1,0 +1,1649 @@
+{
+  "#meta": {
+    "format": "ITF",
+    "format-description": "https://apalache-mc.org/docs/adr/015adr-trace.html",
+    "source": "specs/ingress_outbox.qnt",
+    "status": "ok",
+    "description": "Created by Quint on Thu Dec 10 2026 01:01:38 GMT+0700 (Western Indonesia Time)",
+    "timestamp": 1796839298898
+  },
+  "vars": [
+    "clock",
+    "completions",
+    "deliveries",
+    "duplicateCount",
+    "inboxAttempts",
+    "inboxLease",
+    "inboxToken",
+    "mbt::actionTaken",
+    "mbt::nondetPicks",
+    "outboxAttempts",
+    "outboxLease",
+    "outboxStatus",
+    "outboxToken",
+    "status",
+    "tokenCounter",
+    "workerToken",
+    "mbt::actionTaken",
+    "mbt::nondetPicks"
+  ],
+  "states": [
+    {
+      "#meta": { "index": 0 },
+      "clock": { "#bigint": "0" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "0" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "mbt::actionTaken": "init",
+      "mbt::nondetPicks": {
+        "m": { "tag": "None", "value": { "#tup": [] } },
+        "w": { "tag": "None", "value": { "#tup": [] } }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "NoOutbox", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Absent", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Absent", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "0" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 1 },
+      "clock": { "#bigint": "1" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "0" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "mbt::actionTaken": "tick",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w2" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "NoOutbox", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Absent", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Absent", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "0" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 2 },
+      "clock": { "#bigint": "1" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "0" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "mbt::actionTaken": "ingestNew",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w1" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "NoOutbox", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Received", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Absent", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "0" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 3 },
+      "clock": { "#bigint": "2" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "0" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "mbt::actionTaken": "tick",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w2" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "NoOutbox", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Received", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Absent", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "0" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 4 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "0" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "mbt::actionTaken": "tick",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w2" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "NoOutbox", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Received", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Absent", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "0" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 5 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "0" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "mbt::actionTaken": "ingestNew",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m2" },
+        "w": { "tag": "Some", "value": "w2" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "NoOutbox", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Received", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Received", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "0" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 6 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "1" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "mbt::actionTaken": "ingestDuplicate",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w2" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "NoOutbox", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Received", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Received", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "0" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 7 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "1" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "mbt::actionTaken": "claimInbox",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w1" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "NoOutbox", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Processing", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Received", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "1" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 8 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "1" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "mbt::actionTaken": "completeInbox",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w1" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Ready", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Received", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "1" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 9 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "2" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "mbt::actionTaken": "ingestDuplicate",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w2" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Ready", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Received", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "1" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 10 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "3" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "mbt::actionTaken": "ingestDuplicate",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w1" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Ready", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Received", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "1" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 11 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "3" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "4" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "2" }]
+        ]
+      },
+      "mbt::actionTaken": "claimInbox",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m2" },
+        "w": { "tag": "Some", "value": "w1" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Ready", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Processing", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "2" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "2" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 12 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "4" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "4" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "2" }]
+        ]
+      },
+      "mbt::actionTaken": "ingestDuplicate",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m2" },
+        "w": { "tag": "Some", "value": "w2" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Ready", "value": { "#tup": [] } }],
+          ["m2", { "tag": "NoOutbox", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Processing", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "2" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "2" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 13 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "4" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "4" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "2" }]
+        ]
+      },
+      "mbt::actionTaken": "completeInbox",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m2" },
+        "w": { "tag": "Some", "value": "w1" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Ready", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Ready", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Done", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "2" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "2" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 14 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "5" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "4" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "2" }]
+        ]
+      },
+      "mbt::actionTaken": "ingestDuplicate",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w1" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Ready", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Ready", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Done", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "2" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "2" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 15 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "5" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "4" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "2" }]
+        ]
+      },
+      "mbt::actionTaken": "claimOutbox",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w1" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Sending", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Ready", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "3" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Done", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "3" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "3" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 16 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "6" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "4" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "2" }]
+        ]
+      },
+      "mbt::actionTaken": "ingestDuplicate",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m2" },
+        "w": { "tag": "Some", "value": "w2" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Sending", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Ready", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "3" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Done", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "3" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "3" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 17 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "7" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "4" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "2" }]
+        ]
+      },
+      "mbt::actionTaken": "ingestDuplicate",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m2" },
+        "w": { "tag": "Some", "value": "w2" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Sending", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Ready", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "3" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Done", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "3" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "3" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 18 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "8" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "4" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "2" }]
+        ]
+      },
+      "mbt::actionTaken": "ingestDuplicate",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w2" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Sending", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Ready", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "3" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Done", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "3" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "3" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 19 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "9" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "4" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "2" }]
+        ]
+      },
+      "mbt::actionTaken": "ingestDuplicate",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m1" },
+        "w": { "tag": "Some", "value": "w2" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Sending", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Ready", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "3" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Done", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "3" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "3" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 20 },
+      "clock": { "#bigint": "3" },
+      "completions": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "deliveries": {
+        "#map": [
+          ["m1", { "#bigint": "0" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "duplicateCount": { "#bigint": "10" },
+      "inboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "1" }]
+        ]
+      },
+      "inboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "4" }]
+        ]
+      },
+      "inboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "2" }]
+        ]
+      },
+      "mbt::actionTaken": "ingestDuplicate",
+      "mbt::nondetPicks": {
+        "m": { "tag": "Some", "value": "m2" },
+        "w": { "tag": "Some", "value": "w2" }
+      },
+      "outboxAttempts": {
+        "#map": [
+          ["m1", { "#bigint": "1" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxLease": {
+        "#map": [
+          ["m1", { "#bigint": "4" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "outboxStatus": {
+        "#map": [
+          ["m1", { "tag": "Sending", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Ready", "value": { "#tup": [] } }]
+        ]
+      },
+      "outboxToken": {
+        "#map": [
+          ["m1", { "#bigint": "3" }],
+          ["m2", { "#bigint": "0" }]
+        ]
+      },
+      "status": {
+        "#map": [
+          ["m1", { "tag": "Done", "value": { "#tup": [] } }],
+          ["m2", { "tag": "Done", "value": { "#tup": [] } }]
+        ]
+      },
+      "tokenCounter": { "#bigint": "3" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "3" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    }
+  ]
+}
