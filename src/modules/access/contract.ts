@@ -15,3 +15,13 @@ export interface SenderRecord {
 export interface SenderDirectory {
   ensureSender(ref: SenderRef): Promise<SenderRecord>;
 }
+
+export interface KaderActor {
+  senderId: string;
+  role: "kader" | "puskesmas";
+  dusun: string | null;
+}
+
+export interface KaderAuth {
+  authenticate(apiKey: string): Promise<KaderActor | null>;
+}

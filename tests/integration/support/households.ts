@@ -18,7 +18,7 @@ export interface SeededHousehold {
 
 export const seedHousehold = async (
   pool: Pool,
-  input: { senderExternalId: string; members: SeedMember[] },
+  input: { senderExternalId: string; members: SeedMember[]; dusun?: string },
 ): Promise<SeededHousehold> => {
   const sender = await pool.query<{ id: string }>(
     "INSERT INTO senders (channel, external_id) VALUES ('telegram', $1) RETURNING id",
@@ -31,8 +31,8 @@ export const seedHousehold = async (
   }
 
   const household = await pool.query<{ id: string }>(
-    "INSERT INTO households (name) VALUES ($1) RETURNING id",
-    [`Household ${input.senderExternalId}`],
+    "INSERT INTO households (name, dusun) VALUES ($1, $2) RETURNING id",
+    [`Household ${input.senderExternalId}`, input.dusun ?? "Sambirejo"],
   );
   const householdId = household.rows[0]?.id;
 

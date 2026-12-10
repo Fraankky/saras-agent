@@ -1,8 +1,19 @@
 # Rencana eksekusi — satu fase, satu PR
 
-Status: remote [`Fraankky/saras-agent`](https://github.com/Fraankky/saras-agent.git) dengan base `main`. PR-0 dan PR-1 sudah merged. PR-2 (households, consent, edukasi, faskes, memory) diimplementasikan pada branch fase dan menunggu review/merge. Fase PR-3 sampai PR-5 belum berjalan. Urutan implementasi harus mengikuti [`SPEC.md`](SPEC.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), dan [`CODE_PATTERNS.md`](CODE_PATTERNS.md); PRD tetap sumber kebutuhan produk.
+Status: remote [`Fraankky/saras-agent`](https://github.com/Fraankky/saras-agent.git) dengan base `main`. PR-0 sampai PR-2 sudah merged. PR-3 (tiket, reminder, SLA, worker lanjutan) diimplementasikan pada branch fase dan menunggu review/merge. Fase PR-4 sampai PR-5 belum berjalan. Urutan implementasi harus mengikuti [`SPEC.md`](SPEC.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), dan [`CODE_PATTERNS.md`](CODE_PATTERNS.md); PRD tetap sumber kebutuhan produk.
 
-## Catatan pelaksanaan PR-2 (branch, menunggu review)
+## Catatan pelaksanaan PR-3 (branch, menunggu review)
+
+- Tiket: unique source event, RBAC dusun, ACK/resolve CAS, audit event, SLA.
+- Reminder: consent purpose terpisah, occurrence unik, lease/fencing, retry,
+  konfirmasi, cancel saat consent pengingat dicabut.
+- T0 membuat tiket hanya dengan consent eskalasi; kegagalan tiket tidak
+  membatalkan respons darurat.
+- Quint tiket/reminder lulus; 5 ITF trace per model direplay.
+- Belum ada pengiriman tiket ke kanal kader/console, pengulangan reminder
+  harian, atau route konfirmasi warga; dicatat sebagai batas PR-4/PR-5.
+
+## Catatan pelaksanaan PR-2 (merged)
 
 - `households`: anggota, tautan pengirim, consent purpose terpisah, resolver
   ambigu/lintas kanal, pencabutan profil.

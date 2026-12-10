@@ -11,6 +11,7 @@ import type {
 interface MemberRow {
   id: string;
   household_id: string;
+  dusun: string;
   full_name: string;
   relation: string;
   language: "id" | "jv";
@@ -23,6 +24,7 @@ interface MemberRow {
 const toContext = (row: MemberRow): MemberContext => ({
   id: row.id,
   householdId: row.household_id,
+  dusun: row.dusun,
   name: row.full_name,
   relation: row.relation,
   language: row.language,
@@ -56,6 +58,7 @@ export const createHouseholdResolver = (pool: Pool): HouseholdResolver => ({
         SELECT
           m.id,
           m.household_id,
+          h.dusun,
           m.full_name,
           m.relation,
           m.language,
@@ -74,6 +77,7 @@ export const createHouseholdResolver = (pool: Pool): HouseholdResolver => ({
           ) AS escalation_consent
         FROM household_senders hs
         JOIN household_members m ON m.household_id = hs.household_id
+        JOIN households h ON h.id = m.household_id
         WHERE hs.sender_id = $1
         ORDER BY m.created_at, m.id
       `,

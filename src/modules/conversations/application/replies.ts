@@ -37,3 +37,14 @@ export const MEMORY_CONSENT_REPLY =
 
 export const REMINDER_DEFERRED_REPLY =
   "Pengingat obat/kontrol belum aktif pada fase demo ini. Jika Anda meminta pengingat, fitur tersebut akan tersedia pada fase tindak lanjut setelah persetujuan pengingat dicatat.";
+
+export const REMINDER_CONSENT_REPLY =
+  "Saya belum memiliki izin pengingat untuk anggota ini. Persetujuan pengingat harus dicatat terpisah sebelum saya membuat jadwal.";
+
+export const REMINDER_TIME_REPLY =
+  'Sebutkan jam pengingat, misalnya "jam tujuh pagi" atau "jam 19:00".';
+
+export const REMINDER_CONFIRMED_REPLY = "Konfirmasi pengingat dicatat. Terima kasih.";
+
+export const REMINDER_NOTHING_TO_CONFIRM_REPLY =
+  "Belum ada pengingat terkirim yang dapat dikonfirmasi.";

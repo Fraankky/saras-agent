@@ -1,6 +1,6 @@
 # 0006 — State machine tiket dan reminder PR-3 (Proposed)
 
-Status: Proposed — **implementasi produksi diblokir sampai invariant disetujui pengguna**
+Status: Accepted — disetujui pengguna pada 2026-12-10
 
 ## Konteks
 
@@ -52,6 +52,24 @@ ditulis sebelum kode produksi.
   tiket dan reminder tercapai.
 - `quint verify --max-steps=4` (Apalache) — lulus untuk kedua modul.
 - `pnpm verify:spec` menjalankan ketiga spec (ingress/outbox, tiket, reminder).
+
+## Implementasi
+
+- Tiket: `src/modules/tickets/` (contract, domain transition, persistence, HTTP).
+  Unique `source_event_id`, transisi `new → acked → resolved`, RBAC dusun di
+  query, expected-version CAS, event audit, dan eskalasi SLA.
+- Reminder: `src/modules/reminders/` (contract, transition model, persistence,
+  worker). Consent pengingat diperiksa di service, DB consent, dan sebelum
+  kirim; occurrence unik per schedule (retry tidak membuat occurrence baru);
+  klaim lease/token; retry/terminal; cancel saat consent pengingat dicabut;
+  konfirmasi lewat chat (`confirmLatest`) setelah occurrence terkirim.
+- T0 membuat tiket lewat alur aplikasi hanya jika anggota terkonfirmasi dan
+  consent eskalasi aktif; kegagalan tiket tidak membatalkan respons darurat.
+- ITF: `specs/tickets.qnt` + 5 trace, `specs/reminders.qnt` + 5 trace, replay di
+  `tests/formal/`; `pnpm verify:spec` menjalankan tiga spec.
+- Tests: 130 lulus, termasuk RBAC lintas dusun, create idempoten, CAS stale,
+  SLA, reminder paralel/confirm/cancel, parsing jam, retry lintas waktu, dan
+  T0 ticket.
 
 ## Rencana implementasi setelah disetujui
 
