@@ -4,7 +4,7 @@ import type { KaderActor, KaderAuth } from "../contract.js";
 
 interface ActorRow {
   sender_id: string;
-  role: "kader" | "puskesmas";
+  role: "kader" | "puskesmas" | "desa";
   dusun: string | null;
 }
 

@@ -5,7 +5,7 @@ export type Assessment =
 
 export interface TriageInput {
   text: string;
-  transcriptConfidence?: number;
+  transcriptConfidence?: number | undefined;
 }
 
 export interface TriageEvaluator {

@@ -16,6 +16,10 @@ export interface InsertInboxInput {
   text: string;
   traceId: string;
   traceparent: string | null;
+  inputKind: "text" | "voice";
+  transcriptConfidence: number | null;
+  transcriptionLatencyMs: number | null;
+  transcriptionCostIdr: number | null;
 }
 
 export interface ClaimedInbox {
@@ -29,6 +33,7 @@ export interface ClaimedInbox {
   traceId: string;
   traceparent: string | null;
   attempts: number;
+  transcriptConfidence: number | null;
 }
 
 export interface CompleteInboxInput {

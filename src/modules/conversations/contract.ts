@@ -7,6 +7,9 @@ export interface InboundMessage {
   senderExternalId: string;
   text: string;
   receivedAt: Date;
+  inputKind?: "text" | "voice" | undefined;
+  transcriptConfidence?: number | undefined;
+  transcription?: { latencyMs: number; costIdr: number } | undefined;
 }
 
 export type IntakeResult =
@@ -16,6 +19,7 @@ export type IntakeResult =
 
 export interface Intake {
   accept(message: InboundMessage): Promise<IntakeResult>;
+  findDuplicate?(channel: Channel, externalMessageId: string): Promise<boolean>;
 }
 
 export interface OutboundMessage {

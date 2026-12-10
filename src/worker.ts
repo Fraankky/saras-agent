@@ -13,6 +13,8 @@ import {
   createHouseholdResolver,
 } from "./modules/households/persistence/households.js";
 import { createReminderProcessor } from "./modules/reminders/application/process-reminders.js";
+import { createReportsService } from "./modules/reports/application/reports.js";
+import { createReportStore } from "./modules/reports/persistence/reports.js";
 import {
   createReminderOccurrenceStore,
   createReminderService,
@@ -65,12 +67,14 @@ const main = async (): Promise<void> => {
   const consents = createConsentStore(pool);
   const reminders = createReminderService(pool, consents);
   const tickets = createTicketService(pool);
+  const reports = createReportsService(createReportStore(pool));
   const processor = createInboxProcessor({
     inbox: createInboxStore(pool),
     triage: createDemoTriage(),
     households: createHouseholdResolver(pool),
     tickets,
     reminders,
+    reports,
     education: createEducationService({
       knowledge: createKnowledgeStore(pool),
       facilities: createFacilityDirectory(),

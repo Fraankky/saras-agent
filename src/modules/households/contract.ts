@@ -7,6 +7,8 @@ export interface MemberContext {
   name: string;
   relation: string;
   language: "id" | "jv";
+  sex: "female" | "male" | "other" | "unknown";
+  ageBand: "0-4" | "5-17" | "18-59" | "60+" | "unknown";
   profileConsent: boolean;
   reminderConsent: boolean;
   escalationConsent: boolean;

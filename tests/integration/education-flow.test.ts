@@ -7,6 +7,8 @@ import { createInboxProcessor } from "../../src/modules/conversations/applicatio
 import type { EducationService, EducationInput } from "../../src/modules/education/contract.js";
 import { createEducationService } from "../../src/modules/education/application/education.js";
 import { createKnowledgeStore } from "../../src/modules/education/persistence/knowledge.js";
+import { createReportsService } from "../../src/modules/reports/application/reports.js";
+import { createReportStore } from "../../src/modules/reports/persistence/reports.js";
 import { createFacilityDirectory } from "../../src/modules/facilities/domain/mock-facilities.js";
 import { createHouseholdResolver } from "../../src/modules/households/persistence/households.js";
 import type {
@@ -94,6 +96,7 @@ const setup = async (): Promise<Harness> => {
     inbox,
     triage: createDemoTriage(),
     households: createHouseholdResolver(database.pool),
+    reports: createReportsService(createReportStore(database.pool)),
     education,
     memory,
     tracer,
@@ -209,6 +212,29 @@ describe("education conversation flow", () => {
 
     expect(body).toContain("Puskesmas Prambanan");
     expect(body).toContain("data mock");
+  });
+
+  it("records only aggregate complaint fields for a consented member", async () => {
+    await harness.ingest("h1-sender", "Bapak nyeri dada dan sesak.");
+    const body = await harness.processOne();
+
+    expect(body).toContain("tanda bahaya");
+
+    const rows = await harness.database.pool.query<{
+      dusun: string;
+      category: string;
+      red_flag: boolean;
+      action: string;
+    }>("SELECT dusun, category, red_flag, action FROM complaint_signals");
+
+    expect(rows.rows).toEqual([
+      {
+        dusun: "Sambirejo",
+        category: "demo-t0-chest",
+        red_flag: true,
+        action: "emergency",
+      },
+    ]);
   });
 
   it("keeps T0 independent of education and memory", async () => {

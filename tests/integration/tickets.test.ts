@@ -206,6 +206,15 @@ describe("tickets", () => {
 
     expect(resolve.status).toBe(200);
     expect(await resolve.json()).toEqual({ result: "resolved" });
+
+    const note = await app.request(`/api/tickets/${created.id}/carry-note`, {
+      headers: { "x-sarasi-kader-key": harness.kaderA.apiKey },
+    });
+
+    expect(note.status).toBe(200);
+    expect((await note.json()) as { note: string }).toMatchObject({
+      note: expect.stringContaining("bukan rujukan medis resmi"),
+    });
   });
 
   it("creates a T0 ticket only with escalation consent", async () => {

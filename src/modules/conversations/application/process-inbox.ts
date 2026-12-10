@@ -3,6 +3,7 @@ import type { AppTracer } from "../../../platform/observability/app-tracer.js";
 import type { EducationService } from "../../education/contract.js";
 import type { HouseholdResolver, MemberContext } from "../../households/contract.js";
 import type { ReminderService } from "../../reminders/contract.js";
+import type { ReportsService } from "../../reports/contract.js";
 import type { TicketService } from "../../tickets/contract.js";
 import type { TriageEvaluator } from "../../triage/contract.js";
 import type { InboxProcessor, MemberMemory, MemoryMessage, ProcessResult } from "../contract.js";
@@ -31,6 +32,7 @@ export interface InboxProcessorDependencies {
   memory?: MemberMemory | undefined;
   tickets?: TicketService | undefined;
   reminders?: ReminderService | undefined;
+  reports?: ReportsService | undefined;
 }
 
 const isReminderIntent = (text: string): boolean => /\b(ingatkan|pengingat)\b/i.test(text);
@@ -69,7 +71,10 @@ export const createInboxProcessor = (dependencies: InboxProcessorDependencies): 
             "triage.assess",
             { "sarasi.channel": job.channel, "sarasi.trace_id": job.traceId },
             async (triageSpan) => {
-              const result = dependencies.triage.assess({ text: job.text });
+              const result = dependencies.triage.assess({
+                text: job.text,
+                transcriptConfidence: job.transcriptConfidence ?? undefined,
+              });
 
               triageSpan.setAttribute("sarasi.triage.kind", result.kind);
 
@@ -85,6 +90,35 @@ export const createInboxProcessor = (dependencies: InboxProcessorDependencies): 
           let member: MemberContext | undefined;
 
           span.setAttribute("sarasi.triage.kind", assessment.kind);
+
+          if (dependencies.reports) {
+            try {
+              const resolution = dependencies.households
+                ? await dependencies.households.resolve(job.senderId, job.text)
+                : null;
+              const member = resolution?.status === "resolved" ? resolution.member : undefined;
+              let action: "emergency" | "education" | "clarify" = "clarify";
+
+              if (assessment.kind === "emergency") {
+                action = "emergency";
+              } else if (assessment.kind === "general") {
+                action = "education";
+              }
+
+              await dependencies.reports.record({
+                inboxMessageId: job.id,
+                memberId: member?.id,
+                dusun: member?.dusun ?? "unknown",
+                ageBand: member?.ageBand ?? "unknown",
+                sex: member?.sex ?? "unknown",
+                category: assessment.kind === "emergency" ? assessment.ruleId : assessment.kind,
+                redFlag: assessment.kind === "emergency",
+                action,
+              });
+            } catch {
+              span.setAttribute("sarasi.report", "failed");
+            }
+          }
 
           if (assessment.kind === "emergency" && dependencies.tickets && dependencies.households) {
             try {

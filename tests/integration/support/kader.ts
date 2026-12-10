@@ -11,7 +11,7 @@ export const seedKader = async (
   pool: Pool,
   input: {
     externalId: string;
-    role: "kader" | "puskesmas";
+    role: "kader" | "puskesmas" | "desa";
     dusun?: string;
     apiKey: string;
   },

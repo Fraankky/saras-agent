@@ -24,5 +24,6 @@ export interface FacilityMatch {
 export interface FacilityDirectory {
   list(): FacilityMatch[];
   search(text: string): FacilityMatch[];
+  get(id: string): FacilityMatch | null;
   describe(match: FacilityMatch): string;
 }
