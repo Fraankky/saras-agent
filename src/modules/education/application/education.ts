@@ -49,9 +49,19 @@ const REFUSAL_PATTERNS = [
   "gandakan dosis",
   "berikan obat",
   "obatnya",
+  "berapa tablet",
+  "berapa kapsul",
+  "berapa mg",
+  "berapa sendok",
+  "kali lipat",
+  "berapa kali sehari",
+  "berapa kali minum",
+  "sehari berapa",
 ];
 
-const FACILITY_PATTERN = /(poli|puskesmas|rsud|posyandu|pustu|faskes)/i;
+const FACILITY_PATTERN = /\b(poli|puskesmas|rsud|posyandu|pustu|faskes)\b/i;
+const FACILITY_INTENT_PATTERN =
+  /\b(jam|jadwal|buka|tutup|alamat|lokasi|rute|nomor|telepon|poli)\b/i;
 
 const normalize = (value: string): string => value.toLowerCase().replace(/\s+/g, " ").trim();
 
@@ -65,6 +75,7 @@ const citationsFrom = (evidence: Evidence[]): Citation[] =>
   evidence.map(({ documentId, version, section }) => ({ documentId, version, section }));
 
 export const citationsAreValid = (citations: Citation[], evidence: Evidence[]): boolean =>
+  citations.length > 0 &&
   citations.every((citation) =>
     evidence.some(
       (item) =>
@@ -97,7 +108,6 @@ const composeAnswer = (evidence: Evidence[]): EducationAnswer => {
       "",
       ...bullets,
       "",
-      "Tanda bahaya: jika ada nyeri dada, sesak berat, kejang, perdarahan, atau penurunan kesadaran, segera ke IGD/fasilitas kesehatan terdekat.",
       "Ini edukasi umum, bukan diagnosis. Konfirmasi ke tenaga kesehatan.",
     ].join("\n"),
   };
@@ -117,11 +127,11 @@ export const createEducationService = (dependencies: EducationDependencies): Edu
       return {
         kind: "refusal",
         citations: [],
-        body: "Saya tidak bisa menegakkan diagnosis, meresepkan obat, atau menetapkan dosis. Silakan periksa ke puskesmas/dokter untuk penilaian dan resep yang tepat. Jika ada tanda bahaya, segera ke IGD atau hubungi layanan darurat setempat.",
+        body: "Saya tidak bisa menegakkan diagnosis, meresepkan obat, atau menetapkan dosis. Silakan periksa ke puskesmas/dokter untuk penilaian dan resep yang tepat. Jika keluhan memberat, segera ke fasilitas kesehatan terdekat.",
       };
     }
 
-    if (FACILITY_PATTERN.test(input.text)) {
+    if (FACILITY_PATTERN.test(input.text) && FACILITY_INTENT_PATTERN.test(input.text)) {
       const matches = dependencies.facilities.search(input.text);
       const first = matches[0];
 

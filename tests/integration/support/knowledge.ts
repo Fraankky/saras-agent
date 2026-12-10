@@ -26,7 +26,7 @@ export const seedKnowledge = async (pool: Pool): Promise<void> => {
          'Kontrol tekanan darah dan minum obat rutin sesuai jadwal yang ditetapkan tenaga kesehatan; jangan mengubah dosis sendiri.',
          'approved'),
         ('KD-ANC', '1', 'checklist',
-         'Saat pemeriksaan kehamilan, bawa buku KIA dan catatan keluhan; lakukan pemeriksaan sesuai jadwal ANC dari tenaga kesehatan.',
+         'Saat periksa kehamilan di puskesmas, bawa buku KIA dan catatan keluhan; lakukan pemeriksaan sesuai jadwal ANC dari tenaga kesehatan.',
          'approved'),
         ('KD-IMM', '1', 'schedule',
          'Imunisasi dasar bayi dan anak mengikuti jadwal buku KIA; untuk usia sembilan bulan, konfirmasi jadwal yang berlaku di posyandu.',

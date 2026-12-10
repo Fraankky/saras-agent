@@ -3,6 +3,8 @@ import {
   createConsentStore,
   createHouseholdResolver,
 } from "../../src/modules/households/persistence/households.js";
+import { createConsentLifecycle } from "../../src/modules/households/application/consent.js";
+import type { MemberMemory, MemoryScopeRef } from "../../src/modules/conversations/contract.js";
 import { createTestSchema, migrateTestSchema, type TestSchema } from "./support/database.js";
 import { seedHousehold } from "./support/households.js";
 
@@ -78,6 +80,102 @@ describe("households and consent", () => {
     expect(
       await createHouseholdResolver(database.pool).resolve(senderId, "Ibu saya pusing."),
     ).toEqual({ status: "no_household" });
+  });
+
+  it("resolves the only member when no default is set", async () => {
+    const h3 = await seedHousehold(database.pool, {
+      senderExternalId: "h3-single",
+      members: [{ name: "Budi", relation: "kepala keluarga", sex: "male" }],
+    });
+
+    expect(
+      await createHouseholdResolver(database.pool).resolve(h3.senderId, "Kapan kontrol?"),
+    ).toMatchObject({
+      status: "resolved",
+      member: { name: "Budi" },
+    });
+  });
+
+  it("does not resolve a member from a substring", async () => {
+    const h3 = await seedHousehold(database.pool, {
+      senderExternalId: "h3-word",
+      members: [
+        { name: "Budi", relation: "kepala keluarga", sex: "male", default: true },
+        { name: "Ani", relation: "anak", sex: "female" },
+      ],
+    });
+
+    expect(
+      await createHouseholdResolver(database.pool).resolve(
+        h3.senderId,
+        "Saya ikut organisasi desa besok.",
+      ),
+    ).toMatchObject({ status: "resolved", member: { name: "Budi" } });
+  });
+
+  it("clears memory for every linked sender and can retry a failed clear", async () => {
+    const h1 = await seedH1();
+    const secondSender = await database.pool.query<{ id: string }>(
+      "INSERT INTO senders (channel, external_id) VALUES ('wa', 'h1-second') RETURNING id",
+    );
+    const secondSenderId = secondSender.rows[0]?.id ?? "";
+    await database.pool.query(
+      "INSERT INTO household_senders (sender_id, household_id) VALUES ($1, $2)",
+      [secondSenderId, h1.householdId],
+    );
+
+    const mbahId = h1.memberIds["Mbah Sri"] ?? "";
+    const clears: MemoryScopeRef[] = [];
+    let failOnce = true;
+    const memory: MemberMemory = {
+      load: async () => [],
+      append: async () => undefined,
+      clear: async (ref) => {
+        if (failOnce && ref.senderId === secondSenderId) {
+          failOnce = false;
+          throw new Error("transient clear failure");
+        }
+
+        clears.push(ref);
+      },
+    };
+    const lifecycle = createConsentLifecycle({
+      consents: createConsentStore(database.pool),
+      memory,
+    });
+
+    await expect(
+      lifecycle.revoke({ memberId: mbahId, senderId: h1.senderId, purpose: "profile" }),
+    ).rejects.toThrow("transient clear failure");
+
+    await expect(
+      lifecycle.revoke({ memberId: mbahId, senderId: h1.senderId, purpose: "profile" }),
+    ).resolves.toBe(false);
+    expect(new Set(clears.map((ref) => ref.senderId))).toEqual(
+      new Set([h1.senderId, secondSenderId]),
+    );
+  });
+
+  it("clears member memory when profile consent is revoked", async () => {
+    const h1 = await seedH1();
+    const cleared: MemoryScopeRef[] = [];
+    const memory: MemberMemory = {
+      load: async () => [],
+      append: async () => undefined,
+      clear: async (ref) => {
+        cleared.push(ref);
+      },
+    };
+    const lifecycle = createConsentLifecycle({
+      consents: createConsentStore(database.pool),
+      memory,
+    });
+    const mbahId = h1.memberIds["Mbah Sri"] ?? "";
+
+    await expect(
+      lifecycle.revoke({ memberId: mbahId, senderId: h1.senderId, purpose: "profile" }),
+    ).resolves.toBe(true);
+    expect(cleared).toEqual([{ senderId: h1.senderId, memberId: mbahId }]);
   });
 
   it("revokes and re-grants profile consent", async () => {

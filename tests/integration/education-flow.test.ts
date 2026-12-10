@@ -153,6 +153,32 @@ describe("education conversation flow", () => {
     expect(harness.memoryWrites[0]?.ref.memberId).toBeTruthy();
   });
 
+  it("routes a pregnancy education question through education", async () => {
+    await harness.ingest("h1-sender", "Apa yang perlu dibawa saat pemeriksaan kehamilan?");
+    const body = await harness.processOne();
+
+    expect(body).toContain("[KD-ANC v1 §checklist]");
+  });
+
+  it("does not answer or store memory after profile consent is revoked", async () => {
+    await harness.database.pool.query(
+      `
+        UPDATE consents SET revoked_at = now()
+        WHERE purpose = 'profile'
+          AND member_id = (
+            SELECT id FROM household_members WHERE full_name = 'Ibu Rina'
+          )
+      `,
+    );
+
+    await harness.ingest("h1-sender", "Kapan saya harus kontrol hipertensi lagi?");
+    const body = await harness.processOne();
+
+    expect(body).toContain("belum memiliki izin");
+    expect(harness.educationCalls.value).toBe(0);
+    expect(harness.memoryWrites).toHaveLength(0);
+  });
+
   it("does not store memory for a sender without consent", async () => {
     await harness.ingest("h0-new", "Ingat kondisi saya untuk besok.");
     const body = await harness.processOne();

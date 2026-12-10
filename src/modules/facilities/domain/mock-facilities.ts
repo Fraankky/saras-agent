@@ -44,33 +44,66 @@ const STALE_AFTER_MS = 180 * 24 * 60 * 60 * 1_000;
 const isStale = (facility: Facility, now: Date): boolean =>
   now.getTime() - Date.parse(facility.verifiedAt) > STALE_AFTER_MS;
 
-const normalize = (value: string): string => value.toLowerCase().replace(/\s+/g, " ").trim();
+const normalize = (value: string): string =>
+  value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const tokensOf = (value: string): string[] =>
+  normalize(value)
+    .split(" ")
+    .filter((token) => token.length >= 3);
+
+const scoreFacility = (facility: Facility, tokens: string[]): number => {
+  const name = normalize(facility.name);
+  const type = normalize(facility.type);
+  const services = normalize(facility.services.join(" "));
+  const address = normalize(facility.address);
+  let score = 0;
+
+  for (const token of tokens) {
+    if (name.includes(token)) {
+      score += 100;
+    } else if (type.includes(token)) {
+      score += 50;
+    } else if (services.includes(token)) {
+      score += 20;
+    } else if (address.includes(token)) {
+      score += 10;
+    }
+  }
+
+  return score;
+};
 
 export const createFacilityDirectory = (
   facilities: Facility[] = MOCK_FACILITIES,
-  now: Date = new Date(),
+  clock: () => Date = () => new Date(),
 ): FacilityDirectory => ({
   list(): FacilityMatch[] {
+    const now = clock();
+
     return facilities.map((facility) => ({ facility, stale: isStale(facility, now) }));
   },
 
   search(text: string): FacilityMatch[] {
-    const query = normalize(text);
+    const tokens = tokensOf(text);
 
-    if (query.length === 0) {
+    if (tokens.length === 0) {
       return [];
     }
 
-    return this.list().filter(({ facility }) => {
-      const haystack = normalize(
-        [facility.name, facility.type, facility.address, ...facility.services].join(" "),
-      );
+    return this.list()
+      .flatMap((match) => {
+        const score = scoreFacility(match.facility, tokens);
 
-      return query
-        .split(" ")
-        .filter((token) => token.length >= 3)
-        .some((token) => haystack.includes(token));
-    });
+        return score > 0 ? [{ match, score }] : [];
+      })
+      .sort((left, right) => right.score - left.score)
+      .map(({ match }) => match);
   },
 
   describe(match: FacilityMatch): string {

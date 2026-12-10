@@ -32,4 +32,5 @@ export interface ConsentStore {
   grant(input: ConsentGrant): Promise<string>;
   revoke(memberId: string, purpose: ConsentPurpose): Promise<boolean>;
   has(memberId: string, purpose: ConsentPurpose): Promise<boolean>;
+  senderIdsForMember(memberId: string): Promise<string[]>;
 }

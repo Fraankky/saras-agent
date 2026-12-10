@@ -31,7 +31,23 @@ const toContext = (row: MemberRow): MemberContext => ({
   escalationConsent: row.escalation_consent,
 });
 
-const normalize = (value: string): string => value.toLowerCase().replace(/\s+/g, " ").trim();
+const normalize = (value: string): string =>
+  value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const hasPhrase = (text: string, phrase: string): boolean => {
+  const normalizedPhrase = normalize(phrase);
+
+  if (normalizedPhrase.length === 0) {
+    return false;
+  }
+
+  return ` ${normalize(text)} `.includes(` ${normalizedPhrase} `);
+};
 
 export const createHouseholdResolver = (pool: Pool): HouseholdResolver => ({
   async resolve(senderId, text): Promise<MemberResolution> {
@@ -68,11 +84,8 @@ export const createHouseholdResolver = (pool: Pool): HouseholdResolver => ({
       return { status: "no_household" };
     }
 
-    const normalizedText = normalize(text);
     const matched = result.rows.filter(
-      (row) =>
-        normalizedText.includes(normalize(row.full_name)) ||
-        normalizedText.includes(normalize(row.relation)),
+      (row) => hasPhrase(text, row.full_name) || hasPhrase(text, row.relation),
     );
     const candidates =
       matched.length > 0
@@ -80,7 +93,17 @@ export const createHouseholdResolver = (pool: Pool): HouseholdResolver => ({
         : result.rows.filter((row) => row.id === result.rows[0]?.default_member_id);
 
     if (candidates.length === 0) {
-      return { status: "ambiguous", candidateCount: result.rows.length };
+      const only = result.rows.length === 1 ? result.rows[0] : undefined;
+
+      if (!only) {
+        return { status: "ambiguous", candidateCount: result.rows.length };
+      }
+
+      if (!only.profile_consent) {
+        return { status: "consent_required" };
+      }
+
+      return { status: "resolved", member: toContext(only) };
     }
 
     if (candidates.length > 1) {
@@ -146,6 +169,21 @@ export const createConsentStore = (pool: Pool): ConsentStore => ({
     );
 
     return (result.rowCount ?? 0) > 0;
+  },
+
+  async senderIdsForMember(memberId): Promise<string[]> {
+    const result = await pool.query<{ sender_id: string }>(
+      `
+        SELECT hs.sender_id
+        FROM household_senders hs
+        JOIN household_members m ON m.household_id = hs.household_id
+        WHERE m.id = $1
+        ORDER BY hs.sender_id
+      `,
+      [memberId],
+    );
+
+    return result.rows.map((row) => row.sender_id);
   },
 
   async has(memberId, purpose): Promise<boolean> {
