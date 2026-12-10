@@ -14,6 +14,7 @@ import {
 } from "./modules/households/persistence/households.js";
 import { createReminderProcessor } from "./modules/reminders/application/process-reminders.js";
 import { createReportsService } from "./modules/reports/application/reports.js";
+import { createRetentionService } from "./modules/retention/persistence/retention.js";
 import { createReportStore } from "./modules/reports/persistence/reports.js";
 import {
   createReminderOccurrenceStore,
@@ -68,6 +69,7 @@ const main = async (): Promise<void> => {
   const reminders = createReminderService(pool, consents);
   const tickets = createTicketService(pool);
   const reports = createReportsService(createReportStore(pool));
+  const retention = createRetentionService({ pool, consents, memory });
   const processor = createInboxProcessor({
     inbox: createInboxStore(pool),
     triage: createDemoTriage(),
@@ -104,6 +106,7 @@ const main = async (): Promise<void> => {
   });
   let stopping = false;
   let lastSlaCheck = 0;
+  let lastRetentionCheck = 0;
 
   const stop = (): void => {
     stopping = true;
@@ -117,6 +120,19 @@ const main = async (): Promise<void> => {
     while (!stopping) {
       let worked = false;
       const now = Date.now();
+
+      if (now - lastRetentionCheck >= 24 * 60 * 60 * 1_000) {
+        try {
+          const purged = await retention.purgeExpired(env.RETENTION_DAYS);
+
+          lastRetentionCheck = now;
+          console.log(JSON.stringify({ event: "retention.purged", ...purged }));
+        } catch (error) {
+          const name = error instanceof Error ? error.name : "UnknownError";
+
+          console.error(JSON.stringify({ event: "retention.failed", name }));
+        }
+      }
 
       if (now - lastSlaCheck >= 60_000) {
         lastSlaCheck = now;

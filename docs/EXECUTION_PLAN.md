@@ -1,8 +1,17 @@
 # Rencana eksekusi — satu fase, satu PR
 
-Status: remote [`Fraankky/saras-agent`](https://github.com/Fraankky/saras-agent.git) dengan base `main`. PR-0 sampai PR-3 sudah merged. PR-4 (voice, navigasi, surat bawa, console, rekap) diimplementasikan pada branch fase dan menunggu review/merge. Fase PR-5 belum berjalan. Urutan implementasi harus mengikuti [`SPEC.md`](SPEC.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), dan [`CODE_PATTERNS.md`](CODE_PATTERNS.md); PRD tetap sumber kebutuhan produk.
+Status: remote [`Fraankky/saras-agent`](https://github.com/Fraankky/saras-agent.git) dengan base `main`. PR-0 sampai PR-4 sudah merged. PR-5 (deployment, retensi, beban, golden set) diimplementasikan pada branch fase dan menunggu review/merge. Urutan implementasi harus mengikuti [`SPEC.md`](SPEC.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), dan [`CODE_PATTERNS.md`](CODE_PATTERNS.md); PRD tetap sumber kebutuhan produk.
 
-## Catatan pelaksanaan PR-4 (branch, menunggu review)
+## Catatan pelaksanaan PR-5 (branch, menunggu review)
+
+- Compose satu server: PostgreSQL + API + worker; API migration sebelum HTTP.
+- Retensi worker harian untuk inbox/signal lama; service hapus anggota + memory.
+- Burst 100 pesan sintetis lulus; ukuran pipeline, bukan throughput kanal.
+- Golden set 60 kasus deterministik: T0 recall 1.0, refusal 1.0, grounding 1.0;
+  bukan skor model atau validasi klinis.
+- STT/model/Lens/biaya nyata tetap belum terukur dan dilaporkan sebagai batas.
+
+## Catatan pelaksanaan PR-4 (merged)
 
 - Voice: kontrak STT + metadata latency/biaya/confidence; confidence rendah
   jatuh ke klarifikasi; provider nyata belum dipasang.

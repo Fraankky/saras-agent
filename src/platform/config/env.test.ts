@@ -46,6 +46,21 @@ describe("loadEnv", () => {
     expect(() => loadEnv({ DATABASE_URL: url })).not.toThrow(password);
   });
 
+  it("treats empty optional values as unset", () => {
+    const env = loadEnv({
+      DATABASE_URL: databaseUrl,
+      ANVIA_LENS_BASE_URL: "",
+      ANVIA_LENS_PUBLIC_KEY: "",
+      TELEGRAM_BOT_TOKEN: "",
+      INTERNAL_API_SECRET: "",
+    });
+
+    expect(env.ANVIA_LENS_BASE_URL).toBeUndefined();
+    expect(env.ANVIA_LENS_PUBLIC_KEY).toBeUndefined();
+    expect(env.TELEGRAM_BOT_TOKEN).toBeUndefined();
+    expect(env.INTERNAL_API_SECRET).toBeUndefined();
+  });
+
   it("rejects out-of-range ports", () => {
     expect(() => loadEnv({ DATABASE_URL: databaseUrl, PORT: "0" })).toThrow(EnvError);
     expect(() => loadEnv({ DATABASE_URL: databaseUrl, PORT: "70000" })).toThrow(EnvError);
