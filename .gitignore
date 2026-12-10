@@ -8,4 +8,12 @@ codedb.snapshot
 .changes-verification-receipt.json
 *.log
 .DS_Store
+
+# Agent tooling and personal skills stay local
+.agents/
+skills-lock.json
+
+# Markdown is the source of truth; PDFs are generated locally
+*.pdf
+
 .pnpm-store/
