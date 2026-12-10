@@ -11,4 +11,10 @@ SQL files here are applied by `pnpm db:migrate` through
 - Each module owns its own tables. Add migrations with the phase that first
   needs the table instead of pre-creating empty schemas.
 
-No production migration exists yet: PR-0 delivers the runner and ledger only.
+Current migration:
+
+- `0001_ingress.sql` — senders, sessions, inbox, outbox, rate-limit windows and
+  idempotent rate-limit events. Inbox enforces `(channel, external_message_id)`
+  uniqueness; outbox is unique per inbox. Rate-limit events keyed by external
+  message id keep redelivery from consuming quota. Attempt limits match the
+  worker configuration ceilings (5 inbox, 3 outbox).

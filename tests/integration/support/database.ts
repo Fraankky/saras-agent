@@ -1,5 +1,13 @@
 import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { runMigrations } from "../../../src/platform/db/migrations.js";
 import { Client, Pool } from "pg";
+
+export const migrationsDirectory = fileURLToPath(new URL("../../../migrations/", import.meta.url));
+
+export const migrateTestSchema = async (pool: Pool): Promise<void> => {
+  await runMigrations(pool, { directory: migrationsDirectory });
+};
 
 export interface TestSchema {
   schema: string;
