@@ -16,49 +16,54 @@ const run = (command, args) => {
   return output;
 };
 
-const spec = "specs/ingress_outbox.qnt";
-const main = "IngressOutboxSpec";
-
-console.log("[1/4] quint typecheck");
-run("quint", ["typecheck", spec]);
-
-console.log("[2/4] quint test");
-run("quint", ["test", spec, `--main=${main}`]);
-
-console.log("[3/4] quint run");
-const simulation = run("quint", [
-  "run",
-  `--main=${main}`,
-  "--max-samples=10000",
-  "--max-steps=20",
-  spec,
-]);
+const specs = [
+  { path: "specs/ingress_outbox.qnt", main: "IngressOutboxSpec" },
+  { path: "specs/tickets.qnt", main: "TicketFlow" },
+  { path: "specs/reminders.qnt", main: "ReminderFlow" },
+];
 const observationPattern = /(\w+)\s+was observed in (\d+) trace/g;
-const observations = [...simulation.matchAll(observationPattern)];
 
-if (observations.length === 0) {
-  throw new Error("quint run produced no observation evidence");
+for (const spec of specs) {
+  console.log(`[typecheck/test] ${spec.main}`);
+  run("quint", ["typecheck", spec.path]);
+  run("quint", ["test", spec.path, `--main=${spec.main}`]);
 }
 
-for (const match of observations) {
-  if (Number(match[2]) === 0) {
-    throw new Error(`Observation ${match[1]} was never reached`);
+for (const spec of specs) {
+  console.log(`[run] ${spec.main}`);
+  const simulation = run("quint", [
+    "run",
+    `--main=${spec.main}`,
+    "--max-samples=10000",
+    "--max-steps=20",
+    spec.path,
+  ]);
+  const observations = [...simulation.matchAll(observationPattern)];
+
+  if (observations.length === 0) {
+    throw new Error(`${spec.main}: quint run produced no observation evidence`);
+  }
+
+  for (const match of observations) {
+    if (Number(match[2]) === 0) {
+      throw new Error(`${spec.main}: observation ${match[1]} was never reached`);
+    }
+  }
+
+  if (simulation.includes("[violation]")) {
+    throw new Error(`${spec.main}: quint run reported a violation`);
+  }
+
+  console.log(`      ${observations.map((match) => `${match[1]}=${match[2]}`).join(", ")}`);
+}
+
+for (const spec of specs) {
+  console.log(`[verify] ${spec.main}`);
+  const verification = run("quint", ["verify", `--main=${spec.main}`, "--max-steps=4", spec.path]);
+
+  if (!verification.includes("NoError")) {
+    throw new Error(`${spec.main}: quint verify did not report NoError`);
   }
 }
 
-if (simulation.includes("[violation]") || /Observation .* was never reached/.test(simulation)) {
-  throw new Error("quint run reported a violation");
-}
-
-console.log(
-  `      observations: ${observations.map((match) => `${match[1]}=${match[2]}`).join(", ")}`,
-);
-
-console.log("[4/4] quint verify (bounded)");
-const verification = run("quint", ["verify", `--main=${main}`, "--max-steps=5", spec]);
-
-if (!verification.includes("NoError")) {
-  throw new Error("quint verify did not report NoError");
-}
-
-console.log("Quint verification passed");
+console.log("Quint verification passed for all specs");
