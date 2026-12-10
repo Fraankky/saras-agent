@@ -13,7 +13,8 @@ SQL files here are applied by `pnpm db:migrate` through
 
 Current migration:
 
-- `0001_ingress.sql` — senders, sessions, inbox, outbox, rate-limit windows.
-  Inbox enforces `(channel, external_message_id)` uniqueness; outbox is unique
-  per inbox. Attempt limits match the worker configuration ceilings (5 inbox,
-  3 outbox).
+- `0001_ingress.sql` — senders, sessions, inbox, outbox, rate-limit windows and
+  idempotent rate-limit events. Inbox enforces `(channel, external_message_id)`
+  uniqueness; outbox is unique per inbox. Rate-limit events keyed by external
+  message id keep redelivery from consuming quota. Attempt limits match the
+  worker configuration ceilings (5 inbox, 3 outbox).

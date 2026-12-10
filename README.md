@@ -7,7 +7,7 @@ meneruskan tiket ke kader/puskesmas. Sarasi bukan dokter: tidak mendiagnosis,
 meresepkan, atau menetapkan dosis.
 
 Status: **PR-1 ingress + keselamatan**. Yang sudah ada: webhook teks dua kanal,
-deduplikasi inbox, rate limit per pengirim, triage T0 sintetis tanpa model,
+deduplikasi inbox, rate limit per pengirim yang tidak menghabiskan kuota untuk redelivery, triage T0 sintetis tanpa model,
 outbox + worker dengan lease/fencing, respons darurat, dan trace korelasi.
 Belum ada consent, profil keluarga, edukasi bersitasi, tiket, reminder, atau
 deploy. Dokumen kebutuhan: [`PRD_Sambirejo_Sarasi.md`](PRD_Sambirejo_Sarasi.md),
