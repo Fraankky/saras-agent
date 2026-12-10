@@ -10,6 +10,9 @@ const isPostgresUrl = (value: string): boolean => {
   }
 };
 
+const optional = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
@@ -18,12 +21,12 @@ const envSchema = z.object({
     .min(1, "DATABASE_URL is required")
     .refine(isPostgresUrl, "DATABASE_URL must use the postgres:// or postgresql:// scheme"),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
-  TELEGRAM_WEBHOOK_SECRET: z.string().min(16).optional(),
-  FONNTE_WEBHOOK_SECRET: z.string().min(16).optional(),
-  FONNTE_DEVICE_ID: z.string().min(1).max(64).optional(),
-  INTERNAL_API_SECRET: z.string().min(16).optional(),
-  TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
-  FONNTE_TOKEN: z.string().min(1).optional(),
+  TELEGRAM_WEBHOOK_SECRET: optional(z.string().min(16)),
+  FONNTE_WEBHOOK_SECRET: optional(z.string().min(16)),
+  FONNTE_DEVICE_ID: optional(z.string().min(1).max(64)),
+  INTERNAL_API_SECRET: optional(z.string().min(16)),
+  TELEGRAM_BOT_TOKEN: optional(z.string().min(1)),
+  FONNTE_TOKEN: optional(z.string().min(1)),
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(10),
   RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).max(3600).default(60),
   INBOX_LEASE_SECONDS: z.coerce.number().int().min(1).max(3600).default(60),
@@ -31,11 +34,12 @@ const envSchema = z.object({
   INBOX_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(5).default(5),
   OUTBOX_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(3).default(3),
   WORKER_POLL_MS: z.coerce.number().int().min(10).max(60_000).default(500),
-  ANVIA_LENS_BASE_URL: z.string().url().optional(),
-  ANVIA_LENS_PUBLIC_KEY: z.string().min(1).optional(),
-  ANVIA_LENS_SECRET_KEY: z.string().min(1).optional(),
-  ANVIA_LENS_SERVICE_NAME: z.string().min(1).optional(),
-  ANVIA_LENS_ENVIRONMENT: z.string().min(1).optional(),
+  RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(90),
+  ANVIA_LENS_BASE_URL: optional(z.string().url()),
+  ANVIA_LENS_PUBLIC_KEY: optional(z.string().min(1)),
+  ANVIA_LENS_SECRET_KEY: optional(z.string().min(1)),
+  ANVIA_LENS_SERVICE_NAME: optional(z.string().min(1)),
+  ANVIA_LENS_ENVIRONMENT: optional(z.string().min(1)),
 });
 
 export type Env = z.infer<typeof envSchema>;

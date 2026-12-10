@@ -1,0 +1,80 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sarasi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: sarasi
+    volumes:
+      - sarasi-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sarasi -d sarasi"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build: .
+    restart: unless-stopped
+    command: ["sh", "-c", "node dist/platform/db/migrate-cli.js && node dist/main.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://sarasi:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/sarasi
+      DB_POOL_MAX: 10
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:?set TELEGRAM_WEBHOOK_SECRET}
+      FONNTE_WEBHOOK_SECRET: ${FONNTE_WEBHOOK_SECRET:?set FONNTE_WEBHOOK_SECRET}
+      FONNTE_DEVICE_ID: ${FONNTE_DEVICE_ID:-}
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:?set INTERNAL_API_SECRET}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-10}
+      RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
+      ANVIA_LENS_BASE_URL: ${ANVIA_LENS_BASE_URL:-}
+      ANVIA_LENS_PUBLIC_KEY: ${ANVIA_LENS_PUBLIC_KEY:-}
+      ANVIA_LENS_SECRET_KEY: ${ANVIA_LENS_SECRET_KEY:-}
+      ANVIA_LENS_SERVICE_NAME: sarasi-api
+      ANVIA_LENS_ENVIRONMENT: ${ANVIA_LENS_ENVIRONMENT:-demo}
+    ports:
+      - "${API_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'node -e "fetch(''http://127.0.0.1:3000/health'').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["node", "dist/worker.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://sarasi:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/sarasi
+      DB_POOL_MAX: 10
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN}
+      FONNTE_TOKEN: ${FONNTE_TOKEN:?set FONNTE_TOKEN}
+      INBOX_LEASE_SECONDS: ${INBOX_LEASE_SECONDS:-60}
+      OUTBOX_LEASE_SECONDS: ${OUTBOX_LEASE_SECONDS:-60}
+      INBOX_MAX_ATTEMPTS: ${INBOX_MAX_ATTEMPTS:-5}
+      OUTBOX_MAX_ATTEMPTS: ${OUTBOX_MAX_ATTEMPTS:-3}
+      WORKER_POLL_MS: ${WORKER_POLL_MS:-500}
+      RETENTION_DAYS: ${RETENTION_DAYS:-90}
+      ANVIA_LENS_BASE_URL: ${ANVIA_LENS_BASE_URL:-}
+      ANVIA_LENS_PUBLIC_KEY: ${ANVIA_LENS_PUBLIC_KEY:-}
+      ANVIA_LENS_SECRET_KEY: ${ANVIA_LENS_SECRET_KEY:-}
+      ANVIA_LENS_SERVICE_NAME: sarasi-worker
+      ANVIA_LENS_ENVIRONMENT: ${ANVIA_LENS_ENVIRONMENT:-demo}
+
+volumes:
+  sarasi-pg:

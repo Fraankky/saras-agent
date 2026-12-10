@@ -6,13 +6,15 @@ edukasi bersitasi, mengingatkan obat/kontrol, menavigasi faskes, dan
 meneruskan tiket ke kader/puskesmas. Sarasi bukan dokter: tidak mendiagnosis,
 meresepkan, atau menetapkan dosis.
 
-Status: **PR-4 pengalaman demo**. Yang sudah ada: webhook dua kanal, voice
-transkripsi terukur dengan fallback confidence rendah, deduplikasi, rate limit,
-triage T0, outbox/worker, consent/anggota, edukasi bersitasi, faskes mock +
-navigasi, memori Anvia, tiket/RBAC/SLA, reminder, console demo, dan rekap
-agregat dengan suppression `<5`. Belum ada provider STT/model nyata, pengiriman
-tiket ke kanal kader, pengulangan reminder harian, atau deploy. Dokumen:
-[`PRD_Sambirejo_Sarasi.md`](PRD_Sambirejo_Sarasi.md),
+Status: **PR-5 kesiapan demo**. Jalur demo lengkap tersedia: webhook dua
+kanal, voice dengan fallback, triage T0, outbox/worker, consent/anggota,
+edukasi bersitasi, faskes/navigasi, memori, tiket/RBAC/SLA, reminder, console,
+rekap agregat, retensi, dan deployment Compose satu server. Belum ada provider
+STT/model nyata, pengiriman tiket ke kanal kader, pengulangan reminder harian,
+Lens terpasang, atau persetujuan klinis. Mulai dari
+[`docs/OPERATIONS.md`](docs/OPERATIONS.md) untuk deployment dan batas metrik.
+
+Dokumen: [`PRD_Sambirejo_Sarasi.md`](PRD_Sambirejo_Sarasi.md),
 [`docs/SPEC.md`](docs/SPEC.md), [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md).
 
 ## Prasyarat
@@ -59,6 +61,18 @@ Fonnte tidak menandatangani webhook; demo memakai shared secret di header/query
 dan mencocokkan `device`. Kredensial di body tidak pernah diterima sebagai bukti
 identitas. Produksi WA harus memakai Meta Cloud API dengan signature
 verification, bukan pola ini.
+
+## Deploy demo
+
+```bash
+cp .env.production.example .env.production
+# demo terkontrol (rule sintetis belum disetujui):
+docker compose -f compose.prod.yaml -f compose.demo.yaml   --env-file .env.production up -d --build
+```
+
+Worker produksi menolak rule pack yang belum disetujui; override demo eksplisit
+di atas hanya untuk data sintetis. Baca [`docs/OPERATIONS.md`](docs/OPERATIONS.md) untuk health, backup, retensi,
+beban, dan metrik yang belum terukur.
 
 ## Checks
 
@@ -137,10 +151,12 @@ Batas impor ditegakkan `zstack/layer-boundaries` dan
   Provider STT nyata belum dipilih, sehingga akurasi bahasa Jawa/Indonesia dan
   biaya suara belum terukur. Confidence <0.6 selalu jatuh ke klarifikasi.
 - Rekap hanya agregat; kader dibatasi dusun; kelompok <5 ditekan setelah filter.
-  Belum ada rekap retensi/penghapusan otomatis.
+  Worker menjalankan purge retensi harian; penghapusan anggota tersedia lewat service.
 - Biaya total per percakapan (model + STT/TTS + kanal) belum terukur karena
   provider berbayar belum dikonfigurasi; kolom biaya STT dicatat per pesan.
+- Golden set 60 kasus sintetis: T0 recall deterministik 1.0, refusal 1.0,
+  citation grounding 1.0. Ini bukan skor model/klinis; lihat OPERATIONS.
 - Sumber pengetahuan saat ini fixture sintetis; belum ada persetujuan klinis
   atau kurasi sumber resmi.
-- Tiket, reminder, RBAC dusun, retensi, dan penghapusan menyeluruh menyusul pada
-  fase berikutnya.
+- Tiket, reminder, RBAC dusun, dan retensi dasar sudah tersedia; penghapusan
+  menyeluruh dan kebijakan retensi final masih memerlukan persetujuan operasional.

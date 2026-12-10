@@ -1,0 +1,9 @@
+# Override eksplisit untuk demo dengan rule pack sintetis yang belum disetujui.
+# Jangan gunakan file ini untuk warga sungguhan.
+services:
+  api:
+    environment:
+      NODE_ENV: development
+  worker:
+    environment:
+      NODE_ENV: development

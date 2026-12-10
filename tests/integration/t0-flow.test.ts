@@ -172,6 +172,14 @@ describe("T0 flow", () => {
     expect(inboxRows.rows[0]?.count).toBe(t0Cases.length);
     expect(outboxRows.rows[0]?.count).toBe(t0Cases.length);
     expect(harness.sent.every((message) => message.text.includes("tanda bahaya"))).toBe(true);
+    console.log(
+      JSON.stringify({
+        metric: "t0_synthetic_end_to_end",
+        cases: t0Cases.length,
+        elapsedMs,
+        delivery: "fake-channel",
+      }),
+    );
     expect(elapsedMs).toBeLessThan(60_000);
 
     const spans = harness.traces.exporter.getFinishedSpans();

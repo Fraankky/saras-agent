@@ -4,6 +4,7 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.production.example
 codedb.snapshot
 .changes-verification-receipt.json
 *.log

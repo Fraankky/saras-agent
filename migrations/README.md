@@ -27,3 +27,5 @@ Current migration:
   retry/lease columns.
 - `0004_reports_console.sql` — desa role, complaint signals with aggregate-only
   fields, and voice transcript metadata columns on inbox messages.
+- `0005_retention_decouple.sql` — reminder schedules keep existing when their
+  source inbox is purged; `source_inbox_id` becomes nullable with `ON DELETE SET NULL`.

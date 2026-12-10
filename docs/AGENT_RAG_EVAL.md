@@ -49,6 +49,8 @@ Pemisahan fakta: **memory Anvia = riwayat dialog; tabel `households` = profil/co
 - Batas yang belum diuji/diimplementasikan: pengiriman tiket ke kanal kader,
   konsol kader, pengulangan reminder harian, dan pembuatan tiket otomatis untuk
   semua kombinasi tujuan/SLA. Konfirmasi reminder lewat chat sudah diuji.
+- PR-5 menambah golden set 60 kasus sintetis: T0 recall deterministik 1.0,
+  refusal 1.0, citation grounding 1.0. Ini bukan skor model/klinis.
 - Tidak ada panggilan model pada eval ini. Eval Lens/Studio belum dijalankan;
   hasil deterministik bukan skor kualitas model.
 
