@@ -18,3 +18,7 @@ Current migration:
   uniqueness; outbox is unique per inbox. Rate-limit events keyed by external
   message id keep redelivery from consuming quota. Attempt limits match the
   worker configuration ceilings (5 inbox, 3 outbox).
+- `0002_households_education.sql` — households, members, sender links, consents
+  with active-purpose uniqueness, approved knowledge documents/chunks, and GIN
+  full-text index. Anvia memory tables are created by
+  `@anvia/memory-postgres` `ensure()`, not this runner.

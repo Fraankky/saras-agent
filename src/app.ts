@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import type { Intake } from "./modules/conversations/contract.js";
 import { createWebhookRoutes } from "./adapters/channels/webhooks.js";
+import type { FacilityDirectory } from "./modules/facilities/contract.js";
+import { createFacilitiesRoutes } from "./modules/facilities/http/routes.js";
 
 export interface AppDependencies {
   checkDatabase: () => Promise<void>;
@@ -8,6 +10,7 @@ export interface AppDependencies {
   telegramWebhookSecret: string;
   fonnteWebhookSecret: string;
   fonnteDeviceId?: string | undefined;
+  facilities?: FacilityDirectory | undefined;
 }
 
 export const createApp = (dependencies: AppDependencies): Hono => {
@@ -34,6 +37,10 @@ export const createApp = (dependencies: AppDependencies): Hono => {
       fonnteDeviceId: dependencies.fonnteDeviceId,
     }),
   );
+
+  if (dependencies.facilities) {
+    app.route("/api/faskes", createFacilitiesRoutes(dependencies.facilities));
+  }
 
   app.notFound((context) => context.json({ error: "not_found" }, 404));
 

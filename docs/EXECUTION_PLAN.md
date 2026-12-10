@@ -1,8 +1,21 @@
 # Rencana eksekusi — satu fase, satu PR
 
-Status: remote [`Fraankky/saras-agent`](https://github.com/Fraankky/saras-agent.git) dengan base `main`. PR-0 sudah merged; PR-1 (ingress + keselamatan) diimplementasikan pada branch fase dan menunggu review/merge. Fase PR-2 sampai PR-5 belum berjalan. Urutan implementasi harus mengikuti [`SPEC.md`](SPEC.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), dan [`CODE_PATTERNS.md`](CODE_PATTERNS.md); PRD tetap sumber kebutuhan produk.
+Status: remote [`Fraankky/saras-agent`](https://github.com/Fraankky/saras-agent.git) dengan base `main`. PR-0 dan PR-1 sudah merged. PR-2 (households, consent, edukasi, faskes, memory) diimplementasikan pada branch fase dan menunggu review/merge. Fase PR-3 sampai PR-5 belum berjalan. Urutan implementasi harus mengikuti [`SPEC.md`](SPEC.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), dan [`CODE_PATTERNS.md`](CODE_PATTERNS.md); PRD tetap sumber kebutuhan produk.
 
-## Catatan pelaksanaan PR-1 (branch, menunggu review)
+## Catatan pelaksanaan PR-2 (branch, menunggu review)
+
+- `households`: anggota, tautan pengirim, consent purpose terpisah, resolver
+  ambigu/lintas kanal, pencabutan profil.
+- `education`: retrieval FTS hanya potongan `approved`, composer deterministik
+  berbasis potongan, validator sitasi, refusal diagnosis/resep/dosis, dan
+  fallback tanpa bukti. Tidak ada panggilan model pada demo/eval ini.
+- `facilities`: direktori mock dengan `verifiedAt`, penanda mock, dan stale.
+- Memori `@anvia/memory-postgres` per pengirim+anggota, hanya setelah consent
+  profil; `clear` tersedia untuk pencabutan.
+- Studio/Agent model/Lens belum diaktifkan tanpa kredensial; hasilnya belum
+  terukur dan tidak diklaim lulus.
+
+## Catatan pelaksanaan PR-1 (merged)
 
 - Modul `access`, `conversations`, `triage`; webhook teks Telegram/Fonnte dengan
   shared secret, deduplikasi unik, rate limit per pengirim, dan batas body.

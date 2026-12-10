@@ -1,9 +1,14 @@
 import { createFonnteSender } from "./adapters/channels/fonnte/sender.js";
+import { createPostgresMemberMemory } from "./adapters/memory/postgres-memory.js";
 import { createTelegramSender } from "./adapters/channels/telegram/sender.js";
 import type { Channel } from "./modules/access/contract.js";
 import { createOutboxDelivery } from "./modules/conversations/application/deliver-outbox.js";
 import { createInboxProcessor } from "./modules/conversations/application/process-inbox.js";
 import type { ChannelSender } from "./modules/conversations/contract.js";
+import { createEducationService } from "./modules/education/application/education.js";
+import { createKnowledgeStore } from "./modules/education/persistence/knowledge.js";
+import { createFacilityDirectory } from "./modules/facilities/domain/mock-facilities.js";
+import { createHouseholdResolver } from "./modules/households/persistence/households.js";
 import { createInboxStore } from "./modules/conversations/persistence/inbox.js";
 import { createOutboxStore } from "./modules/conversations/persistence/outbox.js";
 import {
@@ -47,9 +52,16 @@ const main = async (): Promise<void> => {
     }),
     wa: createFonnteSender({ token: requireEnvValue(env.FONNTE_TOKEN, "FONNTE_TOKEN") }),
   };
+  const memory = await createPostgresMemberMemory(pool);
   const processor = createInboxProcessor({
     inbox: createInboxStore(pool),
     triage: createDemoTriage(),
+    households: createHouseholdResolver(pool),
+    education: createEducationService({
+      knowledge: createKnowledgeStore(pool),
+      facilities: createFacilityDirectory(),
+    }),
+    memory,
     tracer: telemetry.tracer,
     leaseSeconds: env.INBOX_LEASE_SECONDS,
     maxAttempts: env.INBOX_MAX_ATTEMPTS,

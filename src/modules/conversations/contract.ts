@@ -61,3 +61,24 @@ export type DeliveryResult =
 export interface OutboxDelivery {
   deliverOne(): Promise<DeliveryResult | null>;
 }
+
+export interface MemoryScopeRef {
+  senderId: string;
+  memberId: string;
+}
+
+export interface MemoryMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface MemberMemory {
+  load(ref: MemoryScopeRef): Promise<MemoryMessage[]>;
+  append(
+    ref: MemoryScopeRef,
+    messages: MemoryMessage[],
+    idempotencyKey: string,
+    runId: string,
+  ): Promise<void>;
+  clear(ref: MemoryScopeRef): Promise<void>;
+}

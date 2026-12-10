@@ -25,3 +25,15 @@ export const replyFor = (assessment: Assessment): Reply => {
     priority: "normal",
   };
 };
+
+export const AMBIGUOUS_MEMBER_REPLY =
+  'Saya perlu memastikan anggota keluarga yang dimaksud. Sebutkan nama atau perannya, misalnya "Mbah Sri" atau "Bapak Surya", agar saya tidak memakai profil yang salah.';
+
+export const CONSENT_REQUIRED_REPLY =
+  "Saya belum memiliki izin untuk memakai profil atau riwayat anggota keluarga ini. Berikan persetujuan penyimpanan profil terlebih dahulu; tanpa itu saya hanya dapat memberi arahan darurat jika ada tanda bahaya.";
+
+export const MEMORY_CONSENT_REPLY =
+  "Saya belum diizinkan menyimpan profil atau riwayat percakapan ini. Berikan persetujuan penyimpanan profil sebelum meminta saya mengingat kondisi anggota keluarga.";
+
+export const REMINDER_DEFERRED_REPLY =
+  "Pengingat obat/kontrol belum aktif pada fase demo ini. Jika Anda meminta pengingat, fitur tersebut akan tersedia pada fase tindak lanjut setelah persetujuan pengingat dicatat.";

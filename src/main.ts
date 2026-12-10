@@ -2,6 +2,7 @@ import { serve } from "@hono/node-server";
 import type { ServerType } from "@hono/node-server";
 import { createApp } from "./app.js";
 import { createSenderDirectory } from "./modules/access/persistence/senders.js";
+import { createFacilityDirectory } from "./modules/facilities/domain/mock-facilities.js";
 import { createIntake } from "./modules/conversations/application/intake.js";
 import { createInboxStore } from "./modules/conversations/persistence/inbox.js";
 import { createRateLimiter } from "./modules/conversations/persistence/rate-limit.js";
@@ -43,6 +44,7 @@ const main = async (): Promise<void> => {
     telegramWebhookSecret,
     fonnteWebhookSecret,
     fonnteDeviceId: env.FONNTE_DEVICE_ID,
+    facilities: createFacilityDirectory(),
   });
 
   if (!telemetry.enabled) {

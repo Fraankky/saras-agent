@@ -21,6 +21,7 @@ export interface InsertInboxInput {
 export interface ClaimedInbox {
   id: string;
   sequence: number;
+  senderId: string;
   channel: Channel;
   senderExternalId: string;
   sessionId: string;
