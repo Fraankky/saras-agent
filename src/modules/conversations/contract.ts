@@ -7,6 +7,9 @@ export interface InboundMessage {
   senderExternalId: string;
   text: string;
   receivedAt: Date;
+  inputKind?: "text" | "voice" | undefined;
+  transcriptConfidence?: number | undefined;
+  transcription?: { latencyMs: number; costIdr: number } | undefined;
 }
 
 export type IntakeResult =

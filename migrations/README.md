@@ -25,3 +25,5 @@ Current migration:
 - `0003_tickets_reminders.sql` — household dusun, kader assignments/API keys,
   tickets/events, reminder schedules/occurrences with unique occurrence and
   retry/lease columns.
+- `0004_reports_console.sql` — desa role, complaint signals with aggregate-only
+  fields, and voice transcript metadata columns on inbox messages.

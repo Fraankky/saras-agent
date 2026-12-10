@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Context } from "hono";
 import { parseFonntePayload } from "./fonnte/webhook.js";
+import type { SpeechTranscriber } from "../speech/contract.js";
 import { parseTelegramUpdate } from "./telegram/webhook.js";
 import { verifySharedSecret } from "../../platform/security/secret.js";
 import { WebhookError } from "../../platform/http/webhook-error.js";
@@ -13,6 +14,7 @@ export interface WebhookRouteDependencies {
   fonnteWebhookSecret: string;
   fonnteDeviceId?: string | undefined;
   maxBodyBytes?: number;
+  speech?: SpeechTranscriber | undefined;
 }
 
 const respond = (context: Context, result: IntakeResult): Response => {
@@ -72,6 +74,37 @@ export const createWebhookRoutes = (dependencies: WebhookRouteDependencies): Hon
 
       if (parsed.status === "ignored") {
         return context.json({ status: "ignored" }, 202);
+      }
+
+      if (parsed.status === "voice") {
+        if (!dependencies.speech) {
+          return context.json({ status: "ignored" }, 202);
+        }
+
+        try {
+          const transcription = await dependencies.speech.transcribe(parsed.voice);
+          const text =
+            transcription.text.trim().length > 0 ? transcription.text : "Voice tidak jelas";
+
+          return respond(
+            context,
+            await dependencies.intake.accept({
+              channel: "telegram",
+              externalMessageId: parsed.externalMessageId,
+              senderExternalId: parsed.senderExternalId,
+              text,
+              receivedAt: new Date(),
+              inputKind: "voice",
+              transcriptConfidence: transcription.confidence,
+              transcription: {
+                latencyMs: transcription.latencyMs,
+                costIdr: transcription.costIdr,
+              },
+            }),
+          );
+        } catch {
+          return context.json({ error: "stt_failed" }, 503);
+        }
       }
 
       return respond(context, await dependencies.intake.accept(parsed.message));

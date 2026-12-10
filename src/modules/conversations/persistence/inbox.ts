@@ -23,6 +23,7 @@ interface ClaimedInboxRow {
   trace_id: string;
   traceparent: string | null;
   attempts: number;
+  transcript_confidence: number | null;
 }
 
 export const createInboxStore = (pool: Pool): InboxStore => ({
@@ -39,8 +40,9 @@ export const createInboxStore = (pool: Pool): InboxStore => ({
     const result = await pool.query<IdRow>(
       `
         INSERT INTO inbox_messages
-          (channel, external_message_id, sender_id, session_id, text, trace_id, traceparent)
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
+          (channel, external_message_id, sender_id, session_id, text, trace_id, traceparent,
+           input_kind, transcript_confidence, transcription_latency_ms, transcription_cost_idr)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
         ON CONFLICT (channel, external_message_id) DO NOTHING
         RETURNING id
       `,
@@ -52,6 +54,10 @@ export const createInboxStore = (pool: Pool): InboxStore => ({
         input.text,
         input.traceId,
         input.traceparent,
+        input.inputKind,
+        input.transcriptConfidence,
+        input.transcriptionLatencyMs,
+        input.transcriptionCostIdr,
       ],
     );
 
@@ -118,6 +124,7 @@ export const createInboxStore = (pool: Pool): InboxStore => ({
           m.trace_id,
           m.traceparent,
           m.attempts,
+          m.transcript_confidence,
           (SELECT s.external_id FROM senders s WHERE s.id = m.sender_id) AS sender_external_id
       `,
       [claimToken, leaseSeconds, maxAttempts],
@@ -139,6 +146,7 @@ export const createInboxStore = (pool: Pool): InboxStore => ({
       traceId: row.trace_id,
       traceparent: row.traceparent,
       attempts: row.attempts,
+      transcriptConfidence: row.transcript_confidence,
     };
   },
 

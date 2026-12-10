@@ -18,7 +18,7 @@ export interface SenderDirectory {
 
 export interface KaderActor {
   senderId: string;
-  role: "kader" | "puskesmas";
+  role: "kader" | "puskesmas" | "desa";
   dusun: string | null;
 }
 

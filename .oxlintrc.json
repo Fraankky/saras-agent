@@ -99,7 +99,8 @@
               "src/platform/http/**",
               "src/modules/*/http/**",
               "tests/**",
-              "src/adapters/**"
+              "src/adapters/**",
+              "src/ui/console/**"
             ],
             "message": "Keep HTTP framework imports inside routes, HTTP adapters, or composition roots."
           },

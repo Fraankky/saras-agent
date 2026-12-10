@@ -38,6 +38,19 @@ describe("GET /api/faskes", () => {
     });
   });
 
+  it("returns one facility with navigation metadata and 404 otherwise", async () => {
+    const detail = await app.request("/api/faskes/pkm-prambanan");
+    const missing = await app.request("/api/faskes/not-found");
+
+    expect(detail.status).toBe(200);
+    expect(await detail.json()).toMatchObject({
+      source: "mock",
+      facility: { name: "Puskesmas Prambanan", mock: true, stale: false },
+      navigation: { address: expect.stringContaining("Prambanan") },
+    });
+    expect(missing.status).toBe(404);
+  });
+
   it("filters facilities by query", async () => {
     const response = await app.request("/api/faskes?q=poli");
     const body = (await response.json()) as { facilities: { name: string }[] };

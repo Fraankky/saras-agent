@@ -75,6 +75,10 @@ export const createIntake = (dependencies: IntakeDependencies): Intake => ({
           text: message.text,
           traceId,
           traceparent: span.traceparent,
+          inputKind: message.inputKind ?? "text",
+          transcriptConfidence: message.transcriptConfidence ?? null,
+          transcriptionLatencyMs: message.transcription?.latencyMs ?? null,
+          transcriptionCostIdr: message.transcription?.costIdr ?? null,
         });
 
         if (!inbox) {

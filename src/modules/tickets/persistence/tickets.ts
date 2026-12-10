@@ -260,6 +260,50 @@ export const createTicketService = (pool: Pool): TicketService => ({
     return row ? toTicket(row) : null;
   },
 
+  async listForActor(actor: KaderActor, limit = 50): Promise<Ticket[]> {
+    const result = await pool.query<TicketRow>(
+      `
+        SELECT ${ticketColumns}
+        FROM tickets t
+        WHERE (
+          EXISTS (
+            SELECT 1 FROM kader_assignments ka
+            WHERE ka.sender_id = $1 AND ka.active AND ka.role = 'puskesmas'
+          )
+          OR EXISTS (
+            SELECT 1 FROM kader_assignments ka
+            WHERE ka.sender_id = $1
+              AND ka.active
+              AND ka.role = 'kader'
+              AND ka.dusun = t.destination_dusun
+          )
+        )
+        ORDER BY t.created_at DESC
+        LIMIT $2
+      `,
+      [actor.senderId, limit],
+    );
+
+    return result.rows.map(toTicket);
+  },
+
+  async carryNote(ticketId: string, actor: KaderActor): Promise<string | null> {
+    const ticket = await this.getForActor(ticketId, actor);
+
+    if (!ticket) {
+      return null;
+    }
+
+    return [
+      "SURAT BAWA (ringkasan untuk dibawa, bukan rujukan medis resmi)",
+      `Tiket: ${ticket.id}`,
+      `Tujuan: ${ticket.destinationDusun}`,
+      `Status: ${ticket.status}`,
+      `Ringkasan keluhan: ${ticket.summary}`,
+      "Harap konfirmasi ke tenaga kesehatan; surat ini bukan diagnosis atau rujukan resmi.",
+    ].join("\n");
+  },
+
   async escalateOverdue(): Promise<string[]> {
     const result = await pool.query<{ id: string }>(
       `

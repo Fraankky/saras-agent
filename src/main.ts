@@ -3,6 +3,8 @@ import type { ServerType } from "@hono/node-server";
 import { createApp } from "./app.js";
 import { createKaderAuth } from "./modules/access/persistence/kader.js";
 import { createSenderDirectory } from "./modules/access/persistence/senders.js";
+import { createReportsService } from "./modules/reports/application/reports.js";
+import { createReportStore } from "./modules/reports/persistence/reports.js";
 import { createTicketService } from "./modules/tickets/persistence/tickets.js";
 import { createFacilityDirectory } from "./modules/facilities/domain/mock-facilities.js";
 import { createIntake } from "./modules/conversations/application/intake.js";
@@ -41,6 +43,7 @@ const main = async (): Promise<void> => {
     rateLimitWindowSeconds: env.RATE_LIMIT_WINDOW_SECONDS,
   });
   const internalApiSecret = env.INTERNAL_API_SECRET;
+  const kaderAuth = createKaderAuth(pool);
   const app = createApp({
     checkDatabase: () => checkDatabase(pool),
     intake,
@@ -51,10 +54,14 @@ const main = async (): Promise<void> => {
     tickets: internalApiSecret
       ? {
           service: createTicketService(pool),
-          kaderAuth: createKaderAuth(pool),
+          kaderAuth,
           internalToken: internalApiSecret,
         }
       : undefined,
+    reports: {
+      service: createReportsService(createReportStore(pool)),
+      kaderAuth,
+    },
   });
 
   if (!telemetry.enabled) {

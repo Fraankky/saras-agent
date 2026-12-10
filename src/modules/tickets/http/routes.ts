@@ -89,6 +89,18 @@ export const createTicketRoutes = (dependencies: TicketRouteDependencies): Hono 
     return ticket ? context.json({ ticket }) : context.json({ error: "not_found" }, 404);
   });
 
+  router.get("/:id/carry-note", async (context) => {
+    const actor = await authenticate(context, dependencies.kaderAuth);
+
+    if (!actor) {
+      return context.json({ error: "unauthorized" }, 401);
+    }
+
+    const note = await dependencies.tickets.carryNote(context.req.param("id"), actor);
+
+    return note ? context.json({ note }) : context.json({ error: "not_found" }, 404);
+  });
+
   router.post("/:id/ack", async (context) => {
     const actor = await authenticate(context, dependencies.kaderAuth);
 

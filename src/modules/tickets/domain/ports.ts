@@ -14,5 +14,7 @@ export interface TicketStore {
   acknowledge(input: AcknowledgeInput): Promise<AcknowledgeResult>;
   resolve(input: ResolveInput): Promise<ResolveResult>;
   getForActor(ticketId: string, actor: KaderActor): Promise<Ticket | null>;
+  listForActor(actor: KaderActor, limit?: number): Promise<Ticket[]>;
+  carryNote(ticketId: string, actor: KaderActor): Promise<string | null>;
   escalateOverdue(): Promise<string[]>;
 }

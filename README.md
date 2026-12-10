@@ -6,14 +6,14 @@ edukasi bersitasi, mengingatkan obat/kontrol, menavigasi faskes, dan
 meneruskan tiket ke kader/puskesmas. Sarasi bukan dokter: tidak mendiagnosis,
 meresepkan, atau menetapkan dosis.
 
-Status: **PR-3 tiket + pengingat**. Yang sudah ada: webhook dua kanal,
-deduplikasi, rate limit, triage T0, outbox/worker, consent/anggota, edukasi
-bersitasi, faskes mock, memori Anvia, tiket kader dengan RBAC dusun/ACK/SLA,
-dan reminder dengan consent/lease/konfirmasi. Belum ada UI console, pengiriman
-tiket ke kanal kader, pengulangan reminder harian, Agent model/Studio, atau
-deploy. Dokumen kebutuhan: [`PRD_Sambirejo_Sarasi.md`](PRD_Sambirejo_Sarasi.md),
-perilaku yang dapat diuji: [`docs/SPEC.md`](docs/SPEC.md), rencana fase:
-[`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md).
+Status: **PR-4 pengalaman demo**. Yang sudah ada: webhook dua kanal, voice
+transkripsi terukur dengan fallback confidence rendah, deduplikasi, rate limit,
+triage T0, outbox/worker, consent/anggota, edukasi bersitasi, faskes mock +
+navigasi, memori Anvia, tiket/RBAC/SLA, reminder, console demo, dan rekap
+agregat dengan suppression `<5`. Belum ada provider STT/model nyata, pengiriman
+tiket ke kanal kader, pengulangan reminder harian, atau deploy. Dokumen:
+[`PRD_Sambirejo_Sarasi.md`](PRD_Sambirejo_Sarasi.md),
+[`docs/SPEC.md`](docs/SPEC.md), [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md).
 
 ## Prasyarat
 
@@ -48,6 +48,9 @@ POST /api/tickets        internal token; idempotent sourceEventId
 GET  /api/tickets/:id    kader/puskesmas sesuai dusun
 POST /api/tickets/:id/ack
 POST /api/tickets/:id/resolve
+GET  /api/tickets/:id/carry-note
+GET  /api/rekap?period=  agregat; kader hanya dusunnya; kelompok <5 ditekan
+GET  /console            console demo kader (login API key + CSRF)
 GET  /health             liveness
 GET  /ready              readiness PostgreSQL
 ```
@@ -90,6 +93,9 @@ src/modules/education/             retrieval, sitasi, refusal, composer demo
 src/modules/facilities/            direktori dan jadwal mock
 src/modules/tickets/               tiket, RBAC dusun, ACK/resolve, SLA
 src/modules/reminders/             jadwal, occurrence, lease, konfirmasi
+src/modules/reports/               sinyal keluhan + agregasi/suppression
+src/ui/console/                    console demo kader/puskesmas
+src/adapters/speech/               kontrak STT; provider nyata belum dipasang
 src/modules/triage/                aturan demo + gate persetujuan
 src/adapters/memory/               Anvia Postgres memory adapter
 src/platform/config/               validasi environment
@@ -127,6 +133,13 @@ Batas impor ditegakkan `zstack/layer-boundaries` dan
 - Reminder dari chat membuat satu occurrence pada jam yang disebut. Konfirmasi
   warga lewat chat didukung; pengulangan harian dan pengingat obat berulang
   belum ada. Worker mengirim occurrence jatuh tempo.
+- Voice memakai kontrak `SpeechTranscriber`; demo/test memakai fixture terukur.
+  Provider STT nyata belum dipilih, sehingga akurasi bahasa Jawa/Indonesia dan
+  biaya suara belum terukur. Confidence <0.6 selalu jatuh ke klarifikasi.
+- Rekap hanya agregat; kader dibatasi dusun; kelompok <5 ditekan setelah filter.
+  Belum ada rekap retensi/penghapusan otomatis.
+- Biaya total per percakapan (model + STT/TTS + kanal) belum terukur karena
+  provider berbayar belum dikonfigurasi; kolom biaya STT dicatat per pesan.
 - Sumber pengetahuan saat ini fixture sintetis; belum ada persetujuan klinis
   atau kurasi sumber resmi.
 - Tiket, reminder, RBAC dusun, retensi, dan penghapusan menyeluruh menyusul pada

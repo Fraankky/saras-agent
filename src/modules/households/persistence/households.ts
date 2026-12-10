@@ -15,6 +15,8 @@ interface MemberRow {
   full_name: string;
   relation: string;
   language: "id" | "jv";
+  sex: "female" | "male" | "other" | null;
+  age_band: "0-4" | "5-17" | "18-59" | "60+" | "unknown";
   default_member_id: string | null;
   profile_consent: boolean;
   reminder_consent: boolean;
@@ -28,6 +30,8 @@ const toContext = (row: MemberRow): MemberContext => ({
   name: row.full_name,
   relation: row.relation,
   language: row.language,
+  sex: row.sex ?? "unknown",
+  ageBand: row.age_band,
   profileConsent: row.profile_consent,
   reminderConsent: row.reminder_consent,
   escalationConsent: row.escalation_consent,
@@ -62,6 +66,14 @@ export const createHouseholdResolver = (pool: Pool): HouseholdResolver => ({
           m.full_name,
           m.relation,
           m.language,
+          m.sex,
+          CASE
+            WHEN m.birth_date IS NULL THEN 'unknown'
+            WHEN date_part('year', age(m.birth_date)) < 5 THEN '0-4'
+            WHEN date_part('year', age(m.birth_date)) < 18 THEN '5-17'
+            WHEN date_part('year', age(m.birth_date)) < 60 THEN '18-59'
+            ELSE '60+'
+          END AS age_band,
           hs.default_member_id,
           EXISTS (
             SELECT 1 FROM consents c

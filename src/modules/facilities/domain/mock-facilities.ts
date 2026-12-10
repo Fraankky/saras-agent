@@ -106,6 +106,10 @@ export const createFacilityDirectory = (
       .map(({ match }) => match);
   },
 
+  get(id: string): FacilityMatch | null {
+    return this.list().find(({ facility }) => facility.id === id) ?? null;
+  },
+
   describe(match: FacilityMatch): string {
     const hours = match.facility.hours
       .map((entry) => `${entry.day} ${entry.open}-${entry.close}`)
@@ -113,9 +117,9 @@ export const createFacilityDirectory = (
     const verification = new Date(match.facility.verifiedAt).toISOString().slice(0, 10);
 
     if (match.stale) {
-      return `${match.facility.name}: jadwal belum terkonfirmasi (verifikasi terakhir ${verification}). Konfirmasi langsung ke faskes sebelum berangkat.`;
+      return `${match.facility.name}: jadwal belum terkonfirmasi (verifikasi terakhir ${verification}). Alamat: ${match.facility.address}. Konfirmasi langsung ke faskes sebelum berangkat.`;
     }
 
-    return `${match.facility.name} (data mock, diverifikasi ${verification}): ${hours}. Konfirmasi ulang jadwal sebelum berangkat.`;
+    return `${match.facility.name} (data mock, diverifikasi ${verification}): ${hours}. Alamat: ${match.facility.address}; telepon: ${match.facility.phone}. Konfirmasi ulang jadwal sebelum berangkat.`;
   },
 });
