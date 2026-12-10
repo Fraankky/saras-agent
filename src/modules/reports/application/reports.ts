@@ -9,7 +9,7 @@ const parsePeriod = (period: string, now: Date): ReportRange | null => {
     const year = Number(month[1]);
     const monthIndex = Number(month[2]) - 1;
 
-    if (monthIndex < 0 || monthIndex > 11) {
+    if (year < 2000 || year > 2100 || monthIndex < 0 || monthIndex > 11) {
       return null;
     }
 

@@ -15,8 +15,8 @@ const telegramUpdateSchema = z.object({
       voice: z
         .object({
           file_id: z.string().min(1),
-          duration: z.number().int().positive().optional(),
-          mime_type: z.string().optional(),
+          duration: z.number().int().positive().max(120).optional(),
+          mime_type: z.string().max(100).optional(),
         })
         .optional(),
     })
@@ -46,7 +46,15 @@ export const parseTelegramUpdate = (payload: unknown): ParsedTelegramUpdate => {
 
   const message = parsed.data.message;
 
-  if (!message?.text && message?.voice) {
+  if (!message) {
+    return { status: "ignored" };
+  }
+
+  if (message.chat.type !== undefined && message.chat.type !== "private") {
+    return { status: "ignored" };
+  }
+
+  if (!message.text && message.voice) {
     return {
       status: "voice",
       voice: {
@@ -59,11 +67,7 @@ export const parseTelegramUpdate = (payload: unknown): ParsedTelegramUpdate => {
     };
   }
 
-  if (!message?.text) {
-    return { status: "ignored" };
-  }
-
-  if (message.chat.type !== undefined && message.chat.type !== "private") {
+  if (!message.text) {
     return { status: "ignored" };
   }
 

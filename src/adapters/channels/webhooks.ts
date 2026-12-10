@@ -81,10 +81,14 @@ export const createWebhookRoutes = (dependencies: WebhookRouteDependencies): Hon
           return context.json({ status: "ignored" }, 202);
         }
 
+        if (await dependencies.intake.findDuplicate?.("telegram", parsed.externalMessageId)) {
+          return context.json({ status: "duplicate" }, 200);
+        }
+
         try {
           const transcription = await dependencies.speech.transcribe(parsed.voice);
-          const text =
-            transcription.text.trim().length > 0 ? transcription.text : "Voice tidak jelas";
+          const emptyTranscript = transcription.text.trim().length === 0;
+          const text = emptyTranscript ? "Voice tidak jelas" : transcription.text.slice(0, 4096);
 
           return respond(
             context,
@@ -95,7 +99,7 @@ export const createWebhookRoutes = (dependencies: WebhookRouteDependencies): Hon
               text,
               receivedAt: new Date(),
               inputKind: "voice",
-              transcriptConfidence: transcription.confidence,
+              transcriptConfidence: emptyTranscript ? 0 : transcription.confidence,
               transcription: {
                 latencyMs: transcription.latencyMs,
                 costIdr: transcription.costIdr,

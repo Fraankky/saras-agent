@@ -79,10 +79,19 @@ describe("console demo", () => {
   });
 
   it("logs in and shows only the kader's own tickets", async () => {
+    const loginPage = await harness.app.request("/console");
+    const loginCookies = loginPage.headers.getSetCookie();
+    const loginCsrf = cookieValue(loginCookies, "sarasi_csrf");
+
+    expect(loginCsrf).toBeTruthy();
+
     const login = await harness.app.request("/console/login", {
       method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: `apiKey=${encodeURIComponent(harness.kaderA.apiKey)}`,
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        Cookie: `sarasi_csrf=${loginCsrf}`,
+      },
+      body: `apiKey=${encodeURIComponent(harness.kaderA.apiKey)}&csrf=${encodeURIComponent(loginCsrf ?? "")}`,
     });
 
     expect(login.status).toBe(303);

@@ -42,26 +42,34 @@ ${error ? `<p role="alert">${escapeHtml(error)}</p>` : ""}
 </body>
 </html>`;
 
-const ticketRows = (tickets: Ticket[], csrf: string): string =>
+const ticketRows = (tickets: Ticket[], csrf: string, actor: KaderActor): string =>
   tickets
-    .map(
-      (ticket) => `<tr>
+    .map((ticket) => {
+      const canAck = actor.role === "kader" && ticket.status === "new";
+      const canResolve =
+        ticket.status === "acked" &&
+        (actor.role === "puskesmas" || ticket.assigneeSenderId === actor.senderId);
+      const ackForm = canAck
+        ? `<form method="post" action="/console/tickets/${escapeHtml(ticket.id)}/ack">
+      <input type="hidden" name="csrf" value="${escapeHtml(csrf)}">
+      <button type="submit">ACK</button>
+    </form>`
+        : "";
+      const resolveForm = canResolve
+        ? `<form method="post" action="/console/tickets/${escapeHtml(ticket.id)}/resolve">
+      <input type="hidden" name="csrf" value="${escapeHtml(csrf)}">
+      <button type="submit">Selesai</button>
+    </form>`
+        : "";
+
+      return `<tr>
   <td>${escapeHtml(ticket.destinationDusun)}</td>
   <td>${escapeHtml(ticket.summary)}</td>
   <td>${escapeHtml(ticket.status)}</td>
   <td>${escapeHtml(ticket.createdAt)}</td>
-  <td>
-    <form method="post" action="/console/tickets/${escapeHtml(ticket.id)}/ack">
-      <input type="hidden" name="csrf" value="${escapeHtml(csrf)}">
-      <button type="submit">ACK</button>
-    </form>
-    <form method="post" action="/console/tickets/${escapeHtml(ticket.id)}/resolve">
-      <input type="hidden" name="csrf" value="${escapeHtml(csrf)}">
-      <button type="submit">Selesai</button>
-    </form>
-  </td>
-</tr>`,
-    )
+  <td>${ackForm}${resolveForm}</td>
+</tr>`;
+    })
     .join("");
 
 const dashboardPage = (
@@ -83,7 +91,7 @@ const dashboardPage = (
   ${
     tickets.length === 0
       ? "<p>Belum ada tiket pada lingkup akses Anda.</p>"
-      : `<table><thead><tr><th>Dusun</th><th>Ringkasan</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody>${ticketRows(tickets, csrf)}</tbody></table>`
+      : `<table><thead><tr><th>Dusun</th><th>Ringkasan</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody>${ticketRows(tickets, csrf, actor)}</tbody></table>`
   }
 </section>
 <section>
@@ -151,6 +159,12 @@ export const createConsoleRoutes = (dependencies: ConsoleDependencies): Hono => 
   router.post("/login", async (context) => {
     const body = await context.req.parseBody();
     const apiKey = typeof body.apiKey === "string" ? body.apiKey : "";
+    const csrf = typeof body.csrf === "string" ? body.csrf : "";
+
+    if (!verifyCsrf(context, csrf)) {
+      return context.json({ error: "invalid_csrf" }, 403);
+    }
+
     const actor = await dependencies.kaderAuth.authenticate(apiKey);
 
     if (!actor) {
@@ -213,19 +227,38 @@ export const createConsoleRoutes = (dependencies: ConsoleDependencies): Hono => 
         return context.json({ error: "invalid_csrf" }, 403);
       }
 
-      if (method === "acknowledge") {
-        await dependencies.tickets.acknowledge({
-          ticketId: context.req.param("id"),
-          actor,
-        });
-      } else {
-        await dependencies.tickets.resolve({
-          ticketId: context.req.param("id"),
-          actor,
-        });
+      const result =
+        method === "acknowledge"
+          ? await dependencies.tickets.acknowledge({
+              ticketId: context.req.param("id"),
+              actor,
+            })
+          : await dependencies.tickets.resolve({
+              ticketId: context.req.param("id"),
+              actor,
+            });
+      const success =
+        result === "acknowledged" ||
+        result === "already-acknowledged" ||
+        result === "resolved" ||
+        result === "already-resolved";
+
+      if (success) {
+        return context.redirect("/console", 303);
       }
 
-      return context.redirect("/console", 303);
+      let status: 403 | 404 | 409 = 404;
+
+      if (result === "forbidden") {
+        status = 403;
+      } else if (result === "conflict") {
+        status = 409;
+      }
+
+      return context.html(
+        `<p>Aksi tidak dapat dilakukan: ${escapeHtml(result)}.</p><p><a href="/console">Kembali</a></p>`,
+        status,
+      );
     });
   }
 

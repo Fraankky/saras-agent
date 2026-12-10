@@ -146,7 +146,8 @@ export const createInboxStore = (pool: Pool): InboxStore => ({
       traceId: row.trace_id,
       traceparent: row.traceparent,
       attempts: row.attempts,
-      transcriptConfidence: row.transcript_confidence,
+      transcriptConfidence:
+        row.transcript_confidence === null ? null : Number(row.transcript_confidence),
     };
   },
 

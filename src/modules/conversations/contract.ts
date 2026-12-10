@@ -19,6 +19,7 @@ export type IntakeResult =
 
 export interface Intake {
   accept(message: InboundMessage): Promise<IntakeResult>;
+  findDuplicate?(channel: Channel, externalMessageId: string): Promise<boolean>;
 }
 
 export interface OutboundMessage {

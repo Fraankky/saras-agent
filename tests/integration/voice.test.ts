@@ -14,6 +14,7 @@ import { createTestSchema, migrateTestSchema, type TestSchema } from "./support/
 
 describe("voice ingress", () => {
   let database: TestSchema;
+  let transcriptionCalls = 0;
   let app: ReturnType<typeof createApp>;
   let processor: ReturnType<typeof createInboxProcessor>;
 
@@ -21,8 +22,11 @@ describe("voice ingress", () => {
     database = await createTestSchema();
     await migrateTestSchema(database.pool);
 
+    transcriptionCalls = 0;
     const speech: SpeechTranscriber = {
       async transcribe(input) {
+        transcriptionCalls += 1;
+
         return {
           text: "Bapak nyeri dada dan sesak.",
           confidence: input.fileId === "high" ? 0.92 : 0.35,
@@ -109,6 +113,32 @@ describe("voice ingress", () => {
     );
 
     expect(outbox.rows[0]?.body).toContain("belum dapat memastikan");
+  });
+
+  it("ignores group voice notes and does not transcribe redelivery twice", async () => {
+    const group = await app.request("/webhook/telegram", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-telegram-bot-api-secret-token": "test-telegram-secret",
+      },
+      body: JSON.stringify({
+        update_id: 3,
+        message: {
+          message_id: 3,
+          voice: { file_id: "high", duration: 3, mime_type: "audio/ogg" },
+          chat: { id: -1001, type: "group" },
+        },
+      }),
+    });
+
+    expect(group.status).toBe(202);
+    expect(await group.json()).toEqual({ status: "ignored" });
+    expect(transcriptionCalls).toBe(0);
+
+    expect((await postVoice(4, "high")).status).toBe(202);
+    expect((await postVoice(4, "high")).status).toBe(200);
+    expect(transcriptionCalls).toBe(1);
   });
 
   it("routes a confident T0 voice transcript to emergency", async () => {
