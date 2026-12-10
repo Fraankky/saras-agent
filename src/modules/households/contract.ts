@@ -3,6 +3,7 @@ export type ConsentPurpose = "profile" | "reminder" | "escalation";
 export interface MemberContext {
   id: string;
   householdId: string;
+  dusun: string;
   name: string;
   relation: string;
   language: "id" | "jv";

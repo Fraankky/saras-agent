@@ -8,7 +8,16 @@ import type { ChannelSender } from "./modules/conversations/contract.js";
 import { createEducationService } from "./modules/education/application/education.js";
 import { createKnowledgeStore } from "./modules/education/persistence/knowledge.js";
 import { createFacilityDirectory } from "./modules/facilities/domain/mock-facilities.js";
-import { createHouseholdResolver } from "./modules/households/persistence/households.js";
+import {
+  createConsentStore,
+  createHouseholdResolver,
+} from "./modules/households/persistence/households.js";
+import { createReminderProcessor } from "./modules/reminders/application/process-reminders.js";
+import {
+  createReminderOccurrenceStore,
+  createReminderService,
+} from "./modules/reminders/persistence/reminders.js";
+import { createTicketService } from "./modules/tickets/persistence/tickets.js";
 import { createInboxStore } from "./modules/conversations/persistence/inbox.js";
 import { createOutboxStore } from "./modules/conversations/persistence/outbox.js";
 import {
@@ -53,10 +62,15 @@ const main = async (): Promise<void> => {
     wa: createFonnteSender({ token: requireEnvValue(env.FONNTE_TOKEN, "FONNTE_TOKEN") }),
   };
   const memory = await createPostgresMemberMemory(pool);
+  const consents = createConsentStore(pool);
+  const reminders = createReminderService(pool, consents);
+  const tickets = createTicketService(pool);
   const processor = createInboxProcessor({
     inbox: createInboxStore(pool),
     triage: createDemoTriage(),
     households: createHouseholdResolver(pool),
+    tickets,
+    reminders,
     education: createEducationService({
       knowledge: createKnowledgeStore(pool),
       facilities: createFacilityDirectory(),
@@ -67,6 +81,15 @@ const main = async (): Promise<void> => {
     maxAttempts: env.INBOX_MAX_ATTEMPTS,
     backoffSeconds: 5,
   });
+  const reminderProcessor = createReminderProcessor({
+    occurrences: createReminderOccurrenceStore(pool),
+    senders,
+    tracer: telemetry.tracer,
+    leaseSeconds: env.OUTBOX_LEASE_SECONDS,
+    maxAttempts: env.OUTBOX_MAX_ATTEMPTS,
+    backoffSeconds: 5,
+    consents,
+  });
   const delivery = createOutboxDelivery({
     outbox: createOutboxStore(pool),
     senders,
@@ -76,6 +99,7 @@ const main = async (): Promise<void> => {
     backoffSeconds: 5,
   });
   let stopping = false;
+  let lastSlaCheck = 0;
 
   const stop = (): void => {
     stopping = true;
@@ -88,6 +112,25 @@ const main = async (): Promise<void> => {
   try {
     while (!stopping) {
       let worked = false;
+      const now = Date.now();
+
+      if (now - lastSlaCheck >= 60_000) {
+        lastSlaCheck = now;
+
+        try {
+          const escalated = await tickets.escalateOverdue();
+
+          if (escalated.length > 0) {
+            console.log(
+              JSON.stringify({ event: "tickets.sla_escalated", count: escalated.length }),
+            );
+          }
+        } catch (error) {
+          const name = error instanceof Error ? error.name : "UnknownError";
+
+          console.error(JSON.stringify({ event: "tickets.sla_failed", name }));
+        }
+      }
 
       try {
         const processed = await processor.processOne();
@@ -97,6 +140,26 @@ const main = async (): Promise<void> => {
         const name = error instanceof Error ? error.name : "UnknownError";
 
         console.error(JSON.stringify({ event: "worker.process_failed", name }));
+      }
+
+      try {
+        const reminder = await reminderProcessor.processOne();
+
+        worked = worked || reminder !== null;
+
+        if (reminder?.status === "failed") {
+          console.error(
+            JSON.stringify({
+              event: "worker.reminder_terminal",
+              occurrenceId: reminder.occurrenceId,
+              attempts: reminder.attempts,
+            }),
+          );
+        }
+      } catch (error) {
+        const name = error instanceof Error ? error.name : "UnknownError";
+
+        console.error(JSON.stringify({ event: "worker.reminder_failed", name }));
       }
 
       try {

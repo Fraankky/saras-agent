@@ -1,0 +1,302 @@
+{
+  "#meta": {
+    "format": "ITF",
+    "format-description": "https://apalache-mc.org/docs/adr/015adr-trace.html",
+    "source": "specs/reminders.qnt",
+    "status": "ok",
+    "description": "Created by Quint on Thu Dec 10 2026 11:53:53 GMT+0700 (Western Indonesia Time)",
+    "timestamp": 1796878433033
+  },
+  "vars": [
+    "attempts",
+    "clock",
+    "confirmedCount",
+    "consent",
+    "lease",
+    "mbt::actionTaken",
+    "mbt::nondetPicks",
+    "reminderStatus",
+    "sentConsented",
+    "sentCount",
+    "token",
+    "tokenCounter",
+    "workerToken",
+    "mbt::actionTaken",
+    "mbt::nondetPicks"
+  ],
+  "states": [
+    {
+      "#meta": { "index": 0 },
+      "attempts": { "#bigint": "0" },
+      "clock": { "#bigint": "0" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": true,
+      "lease": { "#bigint": "0" },
+      "mbt::actionTaken": "init",
+      "mbt::nondetPicks": { "w": { "tag": "None", "value": { "#tup": [] } } },
+      "reminderStatus": { "tag": "Absent", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "0" },
+      "tokenCounter": { "#bigint": "0" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 1 },
+      "attempts": { "#bigint": "0" },
+      "clock": { "#bigint": "0" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": true,
+      "lease": { "#bigint": "0" },
+      "mbt::actionTaken": "schedule",
+      "mbt::nondetPicks": { "w": { "tag": "Some", "value": "w1" } },
+      "reminderStatus": { "tag": "Scheduled", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "0" },
+      "tokenCounter": { "#bigint": "0" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 2 },
+      "attempts": { "#bigint": "0" },
+      "clock": { "#bigint": "1" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": true,
+      "lease": { "#bigint": "0" },
+      "mbt::actionTaken": "tick",
+      "mbt::nondetPicks": { "w": { "tag": "Some", "value": "w1" } },
+      "reminderStatus": { "tag": "Scheduled", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "0" },
+      "tokenCounter": { "#bigint": "0" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 3 },
+      "attempts": { "#bigint": "0" },
+      "clock": { "#bigint": "2" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": true,
+      "lease": { "#bigint": "0" },
+      "mbt::actionTaken": "tick",
+      "mbt::nondetPicks": { "w": { "tag": "Some", "value": "w1" } },
+      "reminderStatus": { "tag": "Scheduled", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "0" },
+      "tokenCounter": { "#bigint": "0" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "0" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 4 },
+      "attempts": { "#bigint": "1" },
+      "clock": { "#bigint": "2" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": true,
+      "lease": { "#bigint": "3" },
+      "mbt::actionTaken": "claim",
+      "mbt::nondetPicks": { "w": { "tag": "Some", "value": "w2" } },
+      "reminderStatus": { "tag": "Leased", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "1" },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "1" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 5 },
+      "attempts": { "#bigint": "1" },
+      "clock": { "#bigint": "2" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": false,
+      "lease": { "#bigint": "3" },
+      "mbt::actionTaken": "revokeConsent",
+      "mbt::nondetPicks": { "w": { "tag": "Some", "value": "w1" } },
+      "reminderStatus": { "tag": "Cancelled", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "1" },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "1" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 6 },
+      "attempts": { "#bigint": "1" },
+      "clock": { "#bigint": "2" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": true,
+      "lease": { "#bigint": "3" },
+      "mbt::actionTaken": "grantConsent",
+      "mbt::nondetPicks": { "w": { "tag": "Some", "value": "w2" } },
+      "reminderStatus": { "tag": "Cancelled", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "1" },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "1" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 7 },
+      "attempts": { "#bigint": "1" },
+      "clock": { "#bigint": "3" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": true,
+      "lease": { "#bigint": "3" },
+      "mbt::actionTaken": "tick",
+      "mbt::nondetPicks": { "w": { "tag": "Some", "value": "w1" } },
+      "reminderStatus": { "tag": "Cancelled", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "1" },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "1" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 8 },
+      "attempts": { "#bigint": "1" },
+      "clock": { "#bigint": "4" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": true,
+      "lease": { "#bigint": "3" },
+      "mbt::actionTaken": "tick",
+      "mbt::nondetPicks": { "w": { "tag": "Some", "value": "w2" } },
+      "reminderStatus": { "tag": "Cancelled", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "1" },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "1" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 9 },
+      "attempts": { "#bigint": "1" },
+      "clock": { "#bigint": "4" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": false,
+      "lease": { "#bigint": "3" },
+      "mbt::actionTaken": "revokeConsent",
+      "mbt::nondetPicks": { "w": { "tag": "Some", "value": "w1" } },
+      "reminderStatus": { "tag": "Cancelled", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "1" },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "1" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 10 },
+      "attempts": { "#bigint": "1" },
+      "clock": { "#bigint": "4" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": true,
+      "lease": { "#bigint": "3" },
+      "mbt::actionTaken": "grantConsent",
+      "mbt::nondetPicks": { "w": { "tag": "Some", "value": "w1" } },
+      "reminderStatus": { "tag": "Cancelled", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "1" },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "1" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 11 },
+      "attempts": { "#bigint": "1" },
+      "clock": { "#bigint": "4" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": false,
+      "lease": { "#bigint": "3" },
+      "mbt::actionTaken": "revokeConsent",
+      "mbt::nondetPicks": { "w": { "tag": "Some", "value": "w2" } },
+      "reminderStatus": { "tag": "Cancelled", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "1" },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "1" }]
+        ]
+      }
+    },
+    {
+      "#meta": { "index": 12 },
+      "attempts": { "#bigint": "1" },
+      "clock": { "#bigint": "4" },
+      "confirmedCount": { "#bigint": "0" },
+      "consent": true,
+      "lease": { "#bigint": "3" },
+      "mbt::actionTaken": "grantConsent",
+      "mbt::nondetPicks": { "w": { "tag": "Some", "value": "w1" } },
+      "reminderStatus": { "tag": "Cancelled", "value": { "#tup": [] } },
+      "sentConsented": false,
+      "sentCount": { "#bigint": "0" },
+      "token": { "#bigint": "1" },
+      "tokenCounter": { "#bigint": "1" },
+      "workerToken": {
+        "#map": [
+          ["w1", { "#bigint": "0" }],
+          ["w2", { "#bigint": "1" }]
+        ]
+      }
+    }
+  ]
+}

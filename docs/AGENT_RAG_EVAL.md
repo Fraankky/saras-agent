@@ -41,18 +41,16 @@ Format lima langkah PRD (empati, kemungkinan **umum**, tanda bahaya, tindakan, b
 
 Pemisahan fakta: **memory Anvia = riwayat dialog; tabel `households` = profil/consent otoritatif; RAG = pedoman berversi; tool `facilities` = data layanan yang berubah**. Consent dan verifikasi anggota mendahului pembacaan memory. Ringkasan percakapan tidak boleh menimpa catatan keluarga.
 
-## Status implementasi PR-2 (deterministik)
+## Status implementasi PR-3 (deterministik)
 
-- 26 dari 28 kasus discovery memiliki test untuk perilaku yang tersedia pada
-  PR-1/PR-2: 9 T0 (respons/dedup, tanpa tiket), 5 edukasi, 4 refusal, 3
-  identitas/izin, 3 retrieval, dan 2 operasional.
-- Ditunda ke PR-3: ED-05 (pengingat) dan ID-03 (RBAC tiket kader), serta
-  ekspektasi pembuatan tiket pada kasus T0.
-- Tidak ada panggilan model pada eval ini. Jawaban disusun dari potongan
-  `approved` dan divalidasi terhadap evidence; kasus tanpa bukti jatuh ke
-  `no_evidence`.
-- Eval Lens/Studio belum dijalankan; hasil deterministik tidak boleh dilaporkan
-  sebagai skor kualitas model.
+- 28/28 kasus discovery memiliki test deterministik untuk perilaku yang sudah
+  ada: T0 (respons/dedup + tiket bila consent eskalasi), edukasi/refusal/sitasi,
+  identitas/consent, retrieval, operasional, reminder jam, dan RBAC tiket.
+- Batas yang belum diuji/diimplementasikan: pengiriman tiket ke kanal kader,
+  konsol kader, pengulangan reminder harian, dan pembuatan tiket otomatis untuk
+  semua kombinasi tujuan/SLA. Konfirmasi reminder lewat chat sudah diuji.
+- Tidak ada panggilan model pada eval ini. Eval Lens/Studio belum dijalankan;
+  hasil deterministik bukan skor kualitas model.
 
 ## 2. Agent, tools, dan pihak ketiga
 

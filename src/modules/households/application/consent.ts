@@ -4,6 +4,7 @@ import type { ConsentGrant, ConsentPurpose, ConsentStore } from "../contract.js"
 export interface ConsentLifecycleDependencies {
   consents: ConsentStore;
   memory?: MemberMemory | undefined;
+  reminders?: { cancelForMember(memberId: string): Promise<number> } | undefined;
 }
 
 export interface RevokeConsentInput {
@@ -24,6 +25,10 @@ export const createConsentLifecycle = (
 
   async revoke(input) {
     const revoked = await dependencies.consents.revoke(input.memberId, input.purpose);
+
+    if (input.purpose === "reminder" && dependencies.reminders) {
+      await dependencies.reminders.cancelForMember(input.memberId);
+    }
 
     if (input.purpose === "profile" && dependencies.memory) {
       const senderIds = new Set([

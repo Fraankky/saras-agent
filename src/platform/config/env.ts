@@ -21,6 +21,7 @@ const envSchema = z.object({
   TELEGRAM_WEBHOOK_SECRET: z.string().min(16).optional(),
   FONNTE_WEBHOOK_SECRET: z.string().min(16).optional(),
   FONNTE_DEVICE_ID: z.string().min(1).max(64).optional(),
+  INTERNAL_API_SECRET: z.string().min(16).optional(),
   TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
   FONNTE_TOKEN: z.string().min(1).optional(),
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(10),

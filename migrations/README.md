@@ -22,3 +22,6 @@ Current migration:
   with active-purpose uniqueness, approved knowledge documents/chunks, and GIN
   full-text index. Anvia memory tables are created by
   `@anvia/memory-postgres` `ensure()`, not this runner.
+- `0003_tickets_reminders.sql` — household dusun, kader assignments/API keys,
+  tickets/events, reminder schedules/occurrences with unique occurrence and
+  retry/lease columns.

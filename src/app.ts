@@ -1,7 +1,10 @@
 import { Hono } from "hono";
 import type { Intake } from "./modules/conversations/contract.js";
 import { createWebhookRoutes } from "./adapters/channels/webhooks.js";
+import type { KaderAuth } from "./modules/access/contract.js";
 import type { FacilityDirectory } from "./modules/facilities/contract.js";
+import type { TicketService } from "./modules/tickets/contract.js";
+import { createTicketRoutes } from "./modules/tickets/http/routes.js";
 import { createFacilitiesRoutes } from "./modules/facilities/http/routes.js";
 
 export interface AppDependencies {
@@ -11,6 +14,7 @@ export interface AppDependencies {
   fonnteWebhookSecret: string;
   fonnteDeviceId?: string | undefined;
   facilities?: FacilityDirectory | undefined;
+  tickets?: { service: TicketService; kaderAuth: KaderAuth; internalToken: string } | undefined;
 }
 
 export const createApp = (dependencies: AppDependencies): Hono => {
@@ -40,6 +44,17 @@ export const createApp = (dependencies: AppDependencies): Hono => {
 
   if (dependencies.facilities) {
     app.route("/api/faskes", createFacilitiesRoutes(dependencies.facilities));
+  }
+
+  if (dependencies.tickets) {
+    app.route(
+      "/api/tickets",
+      createTicketRoutes({
+        tickets: dependencies.tickets.service,
+        kaderAuth: dependencies.tickets.kaderAuth,
+        internalToken: dependencies.tickets.internalToken,
+      }),
+    );
   }
 
   app.notFound((context) => context.json({ error: "not_found" }, 404));
