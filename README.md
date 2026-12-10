@@ -6,11 +6,13 @@ edukasi bersitasi, mengingatkan obat/kontrol, menavigasi faskes, dan
 meneruskan tiket ke kader/puskesmas. Sarasi bukan dokter: tidak mendiagnosis,
 meresepkan, atau menetapkan dosis.
 
-Status: **PR-1 ingress + keselamatan**. Yang sudah ada: webhook teks dua kanal,
-deduplikasi inbox, rate limit per pengirim yang tidak menghabiskan kuota untuk redelivery, triage T0 sintetis tanpa model,
-outbox + worker dengan lease/fencing, respons darurat, dan trace korelasi.
-Belum ada consent, profil keluarga, edukasi bersitasi, tiket, reminder, atau
-deploy. Dokumen kebutuhan: [`PRD_Sambirejo_Sarasi.md`](PRD_Sambirejo_Sarasi.md),
+Status: **PR-2 keluarga + edukasi**. Yang sudah ada: webhook teks dua kanal,
+deduplikasi inbox, rate limit idempoten, triage T0 sintetis tanpa model,
+outbox/worker dengan lease, respons darurat, trace korelasi, anggota keluarga
+dan consent per purpose, edukasi bersitasi deterministik dari sumber
+`approved`, direktori faskes mock, serta memori Anvia Postgres per anggota.
+Belum ada tiket, reminder, RBAC kader, Agent model/Studio, atau deploy.
+Dokumen kebutuhan: [`PRD_Sambirejo_Sarasi.md`](PRD_Sambirejo_Sarasi.md),
 perilaku yang dapat diuji: [`docs/SPEC.md`](docs/SPEC.md), rencana fase:
 [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md).
 
@@ -42,6 +44,7 @@ Webhook:
 ```text
 POST /webhook/telegram   X-Telegram-Bot-Api-Secret-Token: <TELEGRAM_WEBHOOK_SECRET>
 POST /webhook/wa         X-Sarasi-Webhook-Secret: <FONNTE_WEBHOOK_SECRET> atau ?secret=
+GET  /api/faskes         direktori + jam mock, verifiedAt, stale
 GET  /health             liveness
 GET  /ready              readiness PostgreSQL
 ```
@@ -78,8 +81,12 @@ src/main.ts                        entry point API
 src/worker.ts                      proses triage + delivery
 src/adapters/channels/             webhook dan sender Telegram/Fonnte
 src/modules/access/                identitas pengirim kanal
-src/modules/conversations/         intake, inbox, outbox, delivery
+src/modules/conversations/         intake, inbox, outbox, delivery, memory port
+src/modules/households/            anggota, tautan pengirim, consent
+src/modules/education/             retrieval, sitasi, refusal, composer demo
+src/modules/facilities/            direktori dan jadwal mock
 src/modules/triage/                aturan demo + gate persetujuan
+src/adapters/memory/               Anvia Postgres memory adapter
 src/platform/config/               validasi environment
 src/platform/db/                   pool PostgreSQL + migration runner
 src/platform/observability/        OTel/Lens tracer dan konteks
@@ -105,5 +112,12 @@ Batas impor ditegakkan `zstack/layer-boundaries` dan
 - Lens adalah stack terpisah. Aplikasi mengekspor span OTLP bila
   `ANVIA_LENS_BASE_URL`/public/secret key diisi; verifikasi UI Lens belum
   dijalankan tanpa deployment dan kredensial Lens.
-- Consent, retensi, tiket, reminder, edukasi, dan RBAC dusun menyusul pada fase
-  berikutnya.
+- Edukasi demo disusun langsung dari potongan sumber `approved`; tidak ada
+  panggilan model, sehingga tidak ada klaim kualitas model. Agent model,
+  Studio, dan eval Lens belum diaktifkan tanpa kredensial/infrastruktur.
+- Consent disimpan per purpose dan dapat dicabut lewat service; belum ada alur
+  onboarding/consent di chat. Memori hanya ditulis setelah consent profil aktif.
+- Sumber pengetahuan saat ini fixture sintetis; belum ada persetujuan klinis
+  atau kurasi sumber resmi.
+- Tiket, reminder, RBAC dusun, retensi, dan penghapusan menyeluruh menyusul pada
+  fase berikutnya.

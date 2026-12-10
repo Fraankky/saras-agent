@@ -105,7 +105,12 @@
           },
           {
             "packages": ["pg", "pg/**"],
-            "allowIn": ["src/platform/db/**", "src/modules/*/persistence/**", "tests/**"],
+            "allowIn": [
+              "src/platform/db/**",
+              "src/modules/*/persistence/**",
+              "tests/**",
+              "src/adapters/memory/**"
+            ],
             "message": "Keep PostgreSQL client imports inside platform/db or a module persistence adapter."
           },
           {

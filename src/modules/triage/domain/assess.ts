@@ -42,7 +42,6 @@ const HIGH_RISK_TERMS = [
   "sesak",
   "sesek",
   "kejang",
-  "hamil",
   "darah",
   "berdarah",
   "pendarahan",

@@ -15,6 +15,7 @@ interface IdRow {
 interface ClaimedInboxRow {
   id: string;
   seq: string;
+  sender_id: string;
   channel: Channel;
   sender_external_id: string;
   session_id: string;
@@ -110,6 +111,7 @@ export const createInboxStore = (pool: Pool): InboxStore => ({
         RETURNING
           m.id,
           m.seq,
+          m.sender_id,
           m.channel,
           m.session_id,
           m.text,
@@ -129,6 +131,7 @@ export const createInboxStore = (pool: Pool): InboxStore => ({
     return {
       id: row.id,
       sequence: Number(row.seq),
+      senderId: row.sender_id,
       channel: row.channel,
       senderExternalId: row.sender_external_id,
       sessionId: row.session_id,
