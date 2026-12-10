@@ -3,6 +3,7 @@ import type { RateLimitDecision, RateLimiter } from "../domain/ports.js";
 
 interface RateLimitRow {
   consumed: boolean;
+  duplicate: boolean;
   count: number | null;
   retry_after: number;
 }
@@ -37,6 +38,11 @@ export const createRateLimiter = (pool: Pool): RateLimiter => ({
         )
         SELECT
           EXISTS (SELECT 1 FROM inserted_event) AS consumed,
+          EXISTS (
+            SELECT 1
+            FROM inbox_messages
+            WHERE channel = $1 AND external_message_id = $4
+          ) AS duplicate,
           COALESCE(
             (SELECT count FROM increment),
             (
@@ -67,10 +73,22 @@ export const createRateLimiter = (pool: Pool): RateLimiter => ({
     }
 
     const count = row.count ?? 0;
+    const allowed = row.consumed ? count <= max : row.duplicate;
 
     return {
-      allowed: !row.consumed || count <= max,
+      allowed,
+      consumed: row.consumed,
       retryAfterSeconds: row.retry_after,
     };
+  },
+
+  async release({ channel, senderId, externalMessageId }): Promise<void> {
+    await pool.query(
+      `
+        DELETE FROM rate_limit_events
+        WHERE channel = $1 AND sender_id = $2 AND external_message_id = $3
+      `,
+      [channel, senderId, externalMessageId],
+    );
   },
 });

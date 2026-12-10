@@ -215,7 +215,7 @@ describe("webhook ingress", () => {
     const statuses = responses.map((response) => response.status);
 
     expect(statuses.filter((status) => status === 202)).toHaveLength(1);
-    expect(statuses.filter((status) => status === 200)).toHaveLength(9);
+    expect(statuses.filter((status) => status === 200 || status === 429)).toHaveLength(9);
     expect(await countInbox(harness)).toBe(1);
   });
 
@@ -226,10 +226,21 @@ describe("webhook ingress", () => {
     );
 
     expect(duplicateResponses.filter((response) => response.status === 202)).toHaveLength(1);
-    expect(duplicateResponses.filter((response) => response.status === 200)).toHaveLength(4);
+    expect(
+      duplicateResponses.filter((response) => response.status === 200 || response.status === 429),
+    ).toHaveLength(4);
 
     expect((await postTelegram(harness, 701, "pesan baru satu")).status).toBe(202);
     expect((await postTelegram(harness, 702, "pesan baru dua")).status).toBe(429);
+  });
+
+  it("does not consume quota for a sequential duplicate", async () => {
+    harness = await createHarness(2);
+
+    expect((await postTelegram(harness, 800, "pesan asli")).status).toBe(202);
+    expect((await postTelegram(harness, 800, "pesan asli")).status).toBe(200);
+    expect((await postTelegram(harness, 801, "pesan kedua")).status).toBe(202);
+    expect((await postTelegram(harness, 802, "pesan ketiga")).status).toBe(429);
   });
 
   it("rate limits a sender and reports Retry-After", async () => {

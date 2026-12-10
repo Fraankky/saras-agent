@@ -98,9 +98,11 @@ export interface RateLimitInput {
 
 export interface RateLimitDecision {
   allowed: boolean;
+  consumed: boolean;
   retryAfterSeconds: number;
 }
 
 export interface RateLimiter {
   consume(input: RateLimitInput): Promise<RateLimitDecision>;
+  release(input: RateLimitInput): Promise<void>;
 }

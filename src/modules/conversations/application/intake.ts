@@ -44,6 +44,16 @@ export const createIntake = (dependencies: IntakeDependencies): Intake => ({
         });
 
         if (!decision.allowed) {
+          if (decision.consumed) {
+            await dependencies.rateLimiter.release({
+              channel: message.channel,
+              senderId: sender.id,
+              externalMessageId: message.externalMessageId,
+              max: dependencies.rateLimitMax,
+              windowSeconds: dependencies.rateLimitWindowSeconds,
+            });
+          }
+
           span.setAttribute("sarasi.outcome", "rate_limited");
 
           return {
