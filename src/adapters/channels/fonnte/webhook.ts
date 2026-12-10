@@ -7,7 +7,7 @@ const fonntePayloadSchema = z.object({
   sender: z.string().min(1).max(64),
   message: z.string().max(4096).optional(),
   text: z.string().max(4096).optional(),
-  inboxid: z.union([z.string().min(1), z.number().int()]).optional(),
+  inboxid: z.union([z.string().min(1).max(200), z.number().int()]).optional(),
   member: z.string().optional(),
 });
 

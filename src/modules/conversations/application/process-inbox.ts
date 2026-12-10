@@ -60,6 +60,7 @@ export const createInboxProcessor = (dependencies: InboxProcessorDependencies): 
           const outboxId = await dependencies.inbox.completeWithOutbox({
             inboxId: job.id,
             claimToken,
+            leaseSeconds: dependencies.leaseSeconds,
             sessionId: job.sessionId,
             channel: job.channel,
             recipientExternalId: job.senderExternalId,
@@ -88,6 +89,7 @@ export const createInboxProcessor = (dependencies: InboxProcessorDependencies): 
           await dependencies.inbox.fail({
             id: job.id,
             claimToken,
+            leaseSeconds: dependencies.leaseSeconds,
             errorName: error instanceof Error ? error.name : "UnknownError",
             maxAttempts: dependencies.maxAttempts,
             backoffSeconds: dependencies.backoffSeconds,

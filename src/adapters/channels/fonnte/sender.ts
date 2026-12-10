@@ -1,5 +1,8 @@
-import type { ChannelSender } from "../../../modules/conversations/contract.js";
-import { ChannelDeliveryError } from "../error.js";
+import {
+  ChannelDeliveryError,
+  type ChannelSender,
+} from "../../../modules/conversations/contract.js";
+import { retryAfterSeconds } from "../retry-after.js";
 
 export interface FonnteSenderOptions {
   token: string;
@@ -23,13 +26,21 @@ export const createFonnteSender = (options: FonnteSenderOptions): ChannelSender 
       });
 
       if (!response.ok) {
-        throw new ChannelDeliveryError("fonnte", response.status);
+        throw new ChannelDeliveryError(
+          "fonnte",
+          response.status,
+          retryAfterSeconds(response.headers),
+        );
       }
 
       const body: unknown = await response.json().catch(() => null);
 
       if (typeof body === "object" && body !== null && "status" in body && body.status === false) {
-        throw new ChannelDeliveryError("fonnte", response.status);
+        throw new ChannelDeliveryError(
+          "fonnte",
+          response.status,
+          retryAfterSeconds(response.headers),
+        );
       }
     },
   };

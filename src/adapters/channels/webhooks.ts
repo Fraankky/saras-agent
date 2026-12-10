@@ -36,7 +36,7 @@ const handleError = (context: Context, error: unknown): Response => {
 export const createWebhookRoutes = (dependencies: WebhookRouteDependencies): Hono => {
   const router = new Hono();
   const limit = bodyLimit({
-    maxSize: dependencies.maxBodyBytes ?? 16 * 1024,
+    maxSize: dependencies.maxBodyBytes ?? 64 * 1024,
     onError: (context) => context.json({ error: "payload_too_large" }, 413),
   });
   const requireTelegramSecret = async (context: Context, next: () => Promise<void>) => {

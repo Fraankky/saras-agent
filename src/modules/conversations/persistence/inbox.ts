@@ -152,10 +152,13 @@ export const createInboxStore = (pool: Pool): InboxStore => ({
               processed_at = now(),
               claim_token = NULL,
               claimed_at = NULL
-          WHERE id = $1 AND claim_token = $2 AND status = 'processing'
+          WHERE id = $1
+            AND claim_token = $2
+            AND status = 'processing'
+            AND claimed_at > now() - make_interval(secs => $3::double precision)
           RETURNING id
         `,
-        [input.inboxId, input.claimToken],
+        [input.inboxId, input.claimToken, input.leaseSeconds],
       );
 
       if (updated.rowCount !== 1) {
@@ -209,9 +212,19 @@ export const createInboxStore = (pool: Pool): InboxStore => ({
             claim_token = NULL,
             claimed_at = NULL,
             last_error_name = $3
-        WHERE id = $1 AND claim_token = $2 AND status = 'processing'
+        WHERE id = $1
+          AND claim_token = $2
+          AND status = 'processing'
+          AND claimed_at > now() - make_interval(secs => $6::double precision)
       `,
-      [input.id, input.claimToken, input.errorName, input.maxAttempts, input.backoffSeconds],
+      [
+        input.id,
+        input.claimToken,
+        input.errorName,
+        input.maxAttempts,
+        input.backoffSeconds,
+        input.leaseSeconds,
+      ],
     );
   },
 });

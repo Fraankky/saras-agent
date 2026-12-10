@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { AppTracer } from "../../../platform/observability/app-tracer.js";
 import type { Channel } from "../../access/contract.js";
-import type { ChannelSender, DeliveryResult, OutboxDelivery } from "../contract.js";
+import {
+  ChannelDeliveryError,
+  type ChannelSender,
+  type DeliveryResult,
+  type OutboxDelivery,
+} from "../contract.js";
 import type { OutboxStore } from "../domain/ports.js";
 
 export interface OutboxDeliveryDependencies {
@@ -44,7 +49,11 @@ export const createOutboxDelivery = (dependencies: OutboxDeliveryDependencies): 
             text: job.body,
           });
 
-          const marked = await dependencies.outbox.markSent(job.id, claimToken);
+          const marked = await dependencies.outbox.markSent(
+            job.id,
+            claimToken,
+            dependencies.leaseSeconds,
+          );
 
           if (!marked) {
             span.setAttribute("sarasi.outcome", "stale");
@@ -57,19 +66,29 @@ export const createOutboxDelivery = (dependencies: OutboxDeliveryDependencies): 
           return { status: "sent", outboxId: job.id, attempts: job.attempts };
         } catch (error) {
           const errorName = error instanceof Error ? error.name : "UnknownError";
+          const deliveryError = error instanceof ChannelDeliveryError ? error : null;
+          const httpStatus = deliveryError?.httpStatus;
+          const retryable = httpStatus === undefined || httpStatus === 429 || httpStatus >= 500;
           const exhausted = job.attempts >= dependencies.maxAttempts;
+          const terminal = !retryable || exhausted;
+          const backoffSeconds = Math.max(
+            dependencies.backoffSeconds * job.attempts,
+            deliveryError?.retryAfterSeconds ?? 0,
+          );
 
           await dependencies.outbox.markFailed({
             id: job.id,
             claimToken,
+            leaseSeconds: dependencies.leaseSeconds,
             errorName,
             maxAttempts: dependencies.maxAttempts,
-            backoffSeconds: dependencies.backoffSeconds,
+            backoffSeconds,
+            terminal,
           });
-          span.setAttribute("sarasi.outcome", exhausted ? "failed" : "retrying");
+          span.setAttribute("sarasi.outcome", terminal ? "failed" : "retrying");
 
           return {
-            status: exhausted ? "failed" : "retrying",
+            status: terminal ? "failed" : "retrying",
             outboxId: job.id,
             attempts: job.attempts,
           };

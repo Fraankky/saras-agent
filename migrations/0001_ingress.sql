@@ -72,3 +72,13 @@ CREATE TABLE rate_limit_windows (
 );
 
 CREATE INDEX rate_limit_window_idx ON rate_limit_windows (window_start);
+CREATE TABLE rate_limit_events (
+  channel text NOT NULL CHECK (channel IN ('telegram', 'wa')),
+  sender_id uuid NOT NULL REFERENCES senders (id) ON DELETE CASCADE,
+  external_message_id text NOT NULL CHECK (length(external_message_id) BETWEEN 1 AND 256),
+  window_start timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (channel, sender_id, external_message_id)
+);
+
+CREATE INDEX rate_limit_events_window_idx ON rate_limit_events (window_start);

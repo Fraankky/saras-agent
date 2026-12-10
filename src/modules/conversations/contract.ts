@@ -28,6 +28,17 @@ export interface ChannelSender {
   send(message: OutboundMessage): Promise<void>;
 }
 
+export class ChannelDeliveryError extends Error {
+  constructor(
+    public readonly channel: string,
+    public readonly httpStatus: number | undefined,
+    public readonly retryAfterSeconds: number = 0,
+  ) {
+    super("channel_delivery_failed");
+    this.name = "ChannelDeliveryError";
+  }
+}
+
 export type ProcessResult =
   | {
       status: "processed";

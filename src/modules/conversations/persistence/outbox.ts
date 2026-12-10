@@ -94,7 +94,7 @@ export const createOutboxStore = (pool: Pool): OutboxStore => ({
     };
   },
 
-  async markSent(id, claimToken): Promise<boolean> {
+  async markSent(id, claimToken, leaseSeconds): Promise<boolean> {
     const result = await pool.query(
       `
         UPDATE outbox_messages
@@ -102,9 +102,12 @@ export const createOutboxStore = (pool: Pool): OutboxStore => ({
             sent_at = now(),
             claim_token = NULL,
             claimed_at = NULL
-        WHERE id = $1 AND claim_token = $2 AND status = 'processing'
+        WHERE id = $1
+          AND claim_token = $2
+          AND status = 'processing'
+          AND claimed_at > now() - make_interval(secs => $3::double precision)
       `,
-      [id, claimToken],
+      [id, claimToken, leaseSeconds],
     );
 
     return result.rowCount === 1;
@@ -114,17 +117,31 @@ export const createOutboxStore = (pool: Pool): OutboxStore => ({
     await pool.query(
       `
         UPDATE outbox_messages
-        SET status = CASE WHEN attempts >= $4 THEN 'failed' ELSE 'pending' END,
+        SET status = CASE
+              WHEN $6 OR attempts >= $4 THEN 'failed'
+              ELSE 'pending'
+            END,
             next_attempt_at = CASE
-              WHEN attempts >= $4 THEN next_attempt_at
+              WHEN $6 OR attempts >= $4 THEN next_attempt_at
               ELSE now() + make_interval(secs => $5::double precision * attempts)
             END,
             claim_token = NULL,
             claimed_at = NULL,
             last_error_name = $3
-        WHERE id = $1 AND claim_token = $2 AND status = 'processing'
+        WHERE id = $1
+          AND claim_token = $2
+          AND status = 'processing'
+          AND claimed_at > now() - make_interval(secs => $7::double precision)
       `,
-      [input.id, input.claimToken, input.errorName, input.maxAttempts, input.backoffSeconds],
+      [
+        input.id,
+        input.claimToken,
+        input.errorName,
+        input.maxAttempts,
+        input.backoffSeconds,
+        input.terminal ?? false,
+        input.leaseSeconds,
+      ],
     );
   },
 });

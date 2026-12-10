@@ -38,6 +38,7 @@ export const createIntake = (dependencies: IntakeDependencies): Intake => ({
         const decision = await dependencies.rateLimiter.consume({
           channel: message.channel,
           senderId: sender.id,
+          externalMessageId: message.externalMessageId,
           max: dependencies.rateLimitMax,
           windowSeconds: dependencies.rateLimitWindowSeconds,
         });

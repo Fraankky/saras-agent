@@ -1,5 +1,8 @@
-import type { ChannelSender } from "../../../modules/conversations/contract.js";
-import { ChannelDeliveryError } from "../error.js";
+import {
+  ChannelDeliveryError,
+  type ChannelSender,
+} from "../../../modules/conversations/contract.js";
+import { retryAfterSeconds } from "../retry-after.js";
 
 export interface TelegramSenderOptions {
   token: string;
@@ -20,13 +23,21 @@ export const createTelegramSender = (options: TelegramSenderOptions): ChannelSen
       });
 
       if (!response.ok) {
-        throw new ChannelDeliveryError("telegram", response.status);
+        throw new ChannelDeliveryError(
+          "telegram",
+          response.status,
+          retryAfterSeconds(response.headers),
+        );
       }
 
       const body: unknown = await response.json().catch(() => null);
 
       if (typeof body === "object" && body !== null && "ok" in body && body.ok !== true) {
-        throw new ChannelDeliveryError("telegram", response.status);
+        throw new ChannelDeliveryError(
+          "telegram",
+          response.status,
+          retryAfterSeconds(response.headers),
+        );
       }
     },
   };

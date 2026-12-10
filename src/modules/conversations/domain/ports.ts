@@ -33,6 +33,7 @@ export interface ClaimedInbox {
 export interface CompleteInboxInput {
   inboxId: string;
   claimToken: string;
+  leaseSeconds: number;
   sessionId: string;
   channel: Channel;
   recipientExternalId: string;
@@ -45,9 +46,11 @@ export interface CompleteInboxInput {
 export interface FailJobInput {
   id: string;
   claimToken: string;
+  leaseSeconds: number;
   errorName: string;
   maxAttempts: number;
   backoffSeconds: number;
+  terminal?: boolean | undefined;
 }
 
 export interface InboxStore {
@@ -81,13 +84,14 @@ export interface OutboxStore {
     leaseSeconds: number,
     maxAttempts: number,
   ): Promise<ClaimedOutbox | null>;
-  markSent(id: string, claimToken: string): Promise<boolean>;
+  markSent(id: string, claimToken: string, leaseSeconds: number): Promise<boolean>;
   markFailed(input: FailJobInput): Promise<void>;
 }
 
 export interface RateLimitInput {
   channel: Channel;
   senderId: string;
+  externalMessageId: string;
   max: number;
   windowSeconds: number;
 }

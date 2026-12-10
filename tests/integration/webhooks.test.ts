@@ -173,7 +173,7 @@ describe("webhook ingress", () => {
         update_id: 99,
         message: {
           message_id: 99,
-          text: "x".repeat(20_000),
+          text: "x".repeat(80_000),
           chat: { id: 628000000001, type: "private" },
         },
       }),
@@ -217,6 +217,19 @@ describe("webhook ingress", () => {
     expect(statuses.filter((status) => status === 202)).toHaveLength(1);
     expect(statuses.filter((status) => status === 200)).toHaveLength(9);
     expect(await countInbox(harness)).toBe(1);
+  });
+
+  it("does not consume rate-limit quota for duplicate redelivery", async () => {
+    harness = await createHarness(2);
+    const duplicateResponses = await Promise.all(
+      Array.from({ length: 5 }, () => postTelegram(harness as Harness, 700, "Bapak nyeri dada")),
+    );
+
+    expect(duplicateResponses.filter((response) => response.status === 202)).toHaveLength(1);
+    expect(duplicateResponses.filter((response) => response.status === 200)).toHaveLength(4);
+
+    expect((await postTelegram(harness, 701, "pesan baru satu")).status).toBe(202);
+    expect((await postTelegram(harness, 702, "pesan baru dua")).status).toBe(429);
   });
 
   it("rate limits a sender and reports Retry-After", async () => {

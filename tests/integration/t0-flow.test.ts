@@ -6,12 +6,13 @@ import { createSenderDirectory } from "../../src/modules/access/persistence/send
 import { createOutboxDelivery } from "../../src/modules/conversations/application/deliver-outbox.js";
 import { createIntake } from "../../src/modules/conversations/application/intake.js";
 import { createInboxProcessor } from "../../src/modules/conversations/application/process-inbox.js";
-import type {
-  ChannelSender,
-  InboxProcessor,
-  Intake,
-  OutboxDelivery,
-  OutboundMessage,
+import {
+  ChannelDeliveryError,
+  type ChannelSender,
+  type InboxProcessor,
+  type Intake,
+  type OutboxDelivery,
+  type OutboundMessage,
 } from "../../src/modules/conversations/contract.js";
 import type { InboxStore } from "../../src/modules/conversations/domain/ports.js";
 import { createInboxStore } from "../../src/modules/conversations/persistence/inbox.js";
@@ -51,7 +52,7 @@ interface Harness {
   traces: TraceHarness;
 }
 
-const setup = async (failures = 0): Promise<Harness> => {
+const setup = async (failures = 0, failure?: Error): Promise<Harness> => {
   const database = await createTestSchema();
 
   await migrateTestSchema(database.pool);
@@ -66,7 +67,7 @@ const setup = async (failures = 0): Promise<Harness> => {
     async send(message) {
       if (remainingFailures > 0) {
         remainingFailures -= 1;
-        throw new Error("simulated channel failure");
+        throw failure ?? new Error("simulated channel failure");
       }
 
       sent.push(message);
@@ -257,6 +258,7 @@ describe("T0 flow", () => {
     const completed = await harness.inbox.completeWithOutbox({
       inboxId: first?.id ?? "",
       claimToken,
+      leaseSeconds: 60,
       sessionId: first?.sessionId ?? "",
       channel: "telegram",
       recipientExternalId: first?.senderExternalId ?? "",
@@ -298,11 +300,26 @@ describe("T0 flow", () => {
       [claimed?.id],
     );
 
+    const expiredCompletion = await harness.inbox.completeWithOutbox({
+      inboxId: claimed?.id ?? "",
+      claimToken: staleToken,
+      leaseSeconds: 0,
+      sessionId: claimed?.sessionId ?? "",
+      channel: "telegram",
+      recipientExternalId: claimed?.senderExternalId ?? "",
+      body: "expired response",
+      priority: "normal",
+      traceId: claimed?.traceId ?? "",
+      traceparent: null,
+    });
+
+    expect(expiredCompletion).toBeNull();
     expect((await harness.processor.processOne())?.status).toBe("processed");
 
     const stale = await harness.inbox.completeWithOutbox({
       inboxId: claimed?.id ?? "",
       claimToken: staleToken,
+      leaseSeconds: 60,
       sessionId: claimed?.sessionId ?? "",
       channel: "telegram",
       recipientExternalId: claimed?.senderExternalId ?? "",
@@ -313,5 +330,40 @@ describe("T0 flow", () => {
     });
 
     expect(stale).toBeNull();
+  });
+
+  it("marks a non-retryable channel rejection terminal immediately", async () => {
+    harness = await setup(1, new ChannelDeliveryError("telegram", 400));
+
+    await ingest(harness, "update:bad-request", "sender-bad", "Bapak nyeri dada dan sesak.");
+    expect((await harness.processor.processOne())?.status).toBe("processed");
+
+    const result = await harness.delivery.deliverOne();
+
+    expect(result).toMatchObject({ status: "failed", attempts: 1 });
+    expect(harness.sent).toHaveLength(0);
+
+    const rows = await harness.database.pool.query<{ status: string; attempts: number }>(
+      "SELECT status, attempts FROM outbox_messages",
+    );
+
+    expect(rows.rows).toEqual([{ status: "failed", attempts: 1 }]);
+  });
+
+  it("honors Retry-After on a rate-limited delivery", async () => {
+    harness = await setup(1, new ChannelDeliveryError("telegram", 429, 1));
+
+    await ingest(harness, "update:rate-limited", "sender-rate", "Bapak nyeri dada dan sesak.");
+    expect((await harness.processor.processOne())?.status).toBe("processed");
+
+    const first = await harness.delivery.deliverOne();
+
+    expect(first).toMatchObject({ status: "retrying", attempts: 1 });
+    expect(await harness.delivery.deliverOne()).toBeNull();
+
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+
+    expect(await harness.delivery.deliverOne()).toMatchObject({ status: "sent", attempts: 2 });
+    expect(harness.sent).toHaveLength(1);
   });
 });

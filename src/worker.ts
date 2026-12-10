@@ -91,6 +91,16 @@ const main = async (): Promise<void> => {
         const delivered = await delivery.deliverOne();
 
         worked = worked || delivered !== null;
+
+        if (delivered?.status === "failed") {
+          console.error(
+            JSON.stringify({
+              event: "worker.delivery_terminal",
+              outboxId: delivered.outboxId,
+              attempts: delivered.attempts,
+            }),
+          );
+        }
       } catch (error) {
         const name = error instanceof Error ? error.name : "UnknownError";
 
